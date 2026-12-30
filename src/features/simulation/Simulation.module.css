@@ -19,7 +19,10 @@
 }
 
 .panel {
+  position: sticky;
+  top: 0;
   grid-area: 1 / 2;
+  align-self: start;
   padding: 4px 32px 30px 40px;
 }
 
@@ -56,6 +59,10 @@
     600 clamp(28px, 3.3vw, 42px) / 1.08 var(--font-title),
     serif;
   letter-spacing: -0.015em;
+}
+
+.headline:focus {
+  outline: none;
 }
 
 .amounts {
@@ -133,6 +140,7 @@
 }
 
 .actions button,
+.actions span,
 .actions a {
   display: inline-flex;
   align-items: center;
@@ -146,6 +154,27 @@
   cursor: pointer;
 }
 
+.actions span {
+  text-decoration: none;
+  cursor: auto;
+}
+
+.fill {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1.5px solid var(--marker);
+  border-radius: 99px;
+  background: var(--marker);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fill:hover {
+  border-color: var(--white);
+  background: var(--white);
+}
+
 .actions button:hover,
 .actions a:hover {
   text-decoration-thickness: 2px;
@@ -157,6 +186,7 @@
   }
 
   .panel {
+    position: static;
     grid-area: auto;
     padding: 4px 18px 26px;
   }
@@ -172,7 +202,7 @@
 }
 
 @media (min-width: 801px) {
-  .actions .shortcut {
+  .actions .shortcut:not([data-always]) {
     display: none;
   }
 }

@@ -2,8 +2,9 @@ import type { IndexRate } from "@/domain/indexes/accumulated";
 import type { RuleStatuses } from "@/domain/lease/proof";
 import { isUsable } from "@/domain/lease/simulation";
 import { formatPercent } from "@/domain/lease/text";
-import type { LeaseRules } from "@/domain/lease/types";
+import type { LeaseRules, RuleKey } from "@/domain/lease/types";
 import {
+  creditPerson,
   describeAdjustment,
   describeExit,
   describeLate,
@@ -90,6 +91,7 @@ export function describeQuestion(
   value: number,
   rate: IndexRate | null,
   statuses: Partial<RuleStatuses> = {},
+  corrected: readonly RuleKey[] = [],
 ): QuestionView {
   const view =
     question === "exit"
@@ -97,5 +99,5 @@ export function describeQuestion(
       : question === "late"
         ? describeLate(rules, value)
         : describeAdjustment(rules, value, rate);
-  return view.ok ? view : explainHeldRules(view, statuses);
+  return view.ok ? creditPerson(view, corrected) : explainHeldRules(view, statuses);
 }

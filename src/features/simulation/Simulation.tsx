@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { IndexRate } from "@/domain/indexes/accumulated";
 import type { LeaseContract } from "@/domain/lease/contract";
 import type { RuleStatuses } from "@/domain/lease/proof";
 import type { RuleKey } from "@/domain/lease/types";
-import { findExcerpt } from "@/domain/text/excerpts";
-import { splitParagraphs, type KeyedRange } from "@/domain/text/paragraphs";
+import { splitParagraphs } from "@/domain/text/paragraphs";
 import { clauseId, ContractSheet, firstLitClause, type SheetNote } from "@/features/sheet/ContractSheet";
+import { locateRules } from "@/features/sheet/locate-rules";
 import { Announcer } from "./Announcer";
 import {
   describeQuestion,
@@ -20,13 +20,6 @@ import {
 import { RangeField } from "./RangeField";
 import styles from "./Simulation.module.css";
 
-function locateRules({ text, rules }: LeaseContract): KeyedRange[] {
-  return Object.entries(rules).flatMap(([key, { excerpt }]) => {
-    const range = excerpt === null ? null : findExcerpt(text, excerpt);
-    return range === null ? [] : [{ ...range, key }];
-  });
-}
-
 function lawNote({ rules }: LeaseContract): SheetNote | null {
   if (rules.earlyExit.value === null) return null;
   const law =
@@ -37,26 +30,38 @@ function lawNote({ rules }: LeaseContract): SheetNote | null {
   };
 }
 
+/** O que a pessoa decidiu sobre o próprio contrato. Os exemplos não têm isso. */
+type Review = {
+  statuses: RuleStatuses;
+  decided: readonly RuleKey[];
+  corrected: readonly RuleKey[];
+  /** Pergunta em que a pessoa estava antes de ir conferir. */
+  question: QuestionKey;
+  onReview: (rule: RuleKey | null, question: QuestionKey) => void;
+};
+
+/** A partir daqui a cláusula acesa pode estar fora da tela, mesmo no computador. */
+const LONG_CONTRACT_PARAGRAPHS = 12;
+
 type Props = {
   contract: LeaseContract;
   /** Acumulado do índice deste contrato, ou `null` se não foi possível consultar. */
   rate: IndexRate | null;
-  /** Como cada regra foi comprovada. Sem isso, as regras já estão conferidas. */
-  statuses?: RuleStatuses;
+  review?: Review;
 };
 
-export function Simulation({ contract, rate, statuses }: Props) {
+export function Simulation({ contract, rate, review }: Props) {
   const { rules, text } = contract;
-  const [question, setQuestion] = useState<QuestionKey>("exit");
+  const [question, setQuestion] = useState<QuestionKey>(review?.question ?? "exit");
   const [values, setValues] = useState(() => initialValues(rules, rate));
   const [confirmed, setConfirmed] = useState<ReadonlySet<RuleKey>>(new Set());
 
   const paragraphs = useMemo(() => splitParagraphs(text), [text]);
-  const ranges = useMemo(() => locateRules(contract), [contract]);
+  const ranges = useMemo(() => locateRules(text, rules), [text, rules]);
 
   const settings = rangeFor(question, rules, rate);
   const value = Math.min(settings.max, Math.max(settings.min, values[question]));
-  const view = describeQuestion(question, rules, value, rate, statuses);
+  const view = describeQuestion(question, rules, value, rate, review?.statuses, review?.corrected);
   const litRules = view.ok ? view.litRules : [];
   const target = firstLitClause(paragraphs, ranges, litRules);
 
@@ -71,10 +76,25 @@ export function Simulation({ contract, rate, statuses }: Props) {
     });
   }
 
+  const allRules = review && (
+    <button type="button" onClick={() => review.onReview(null, question)}>
+      Ver todas as regras
+    </button>
+  );
   const summary = view.ok
     ? `${view.headline} ${view.amounts[0].label}: ${view.amounts[0].value}.`
     : `${view.headline} ${view.explanation}`;
   const isConfirmed = view.ok && view.usedRules.every((rule) => confirmed.has(rule));
+  const undecided = view.ok ? view.usedRules.find((rule) => !review?.decided.includes(rule)) : undefined;
+
+  // Quem vem da conferência continua daqui, com o teclado ou o leitor de tela.
+  const title = useRef<HTMLHeadingElement>(null);
+  const comesFromReview = useRef(review !== undefined);
+  useEffect(() => {
+    if (!comesFromReview.current) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    title.current?.focus({ preventScroll: true });
+  }, []);
 
   return (
     <main className={styles.layout}>
@@ -87,7 +107,9 @@ export function Simulation({ contract, rate, statuses }: Props) {
           ))}
         </div>
 
-        <h1 className={styles.headline}>{view.headline}</h1>
+        <h1 ref={title} tabIndex={-1} className={styles.headline}>
+          {view.headline}
+        </h1>
         <Announcer message={summary} />
 
         {view.ok ? (
@@ -119,19 +141,44 @@ export function Simulation({ contract, rate, statuses }: Props) {
               </p>
               {view.sourceNote && <p className={styles.sourceNote}>{view.sourceNote}</p>}
               <div className={styles.actions}>
-                <button type="button" onClick={() => toggleConfirmed(view.usedRules, isConfirmed)}>
-                  {isConfirmed ? "Regra conferida por você" : "Conferi esta regra com o texto"}
-                </button>
+                {review === undefined ? (
+                  <button type="button" onClick={() => toggleConfirmed(view.usedRules, isConfirmed)}>
+                    {isConfirmed ? "Regra conferida por você" : "Conferi esta regra com o texto"}
+                  </button>
+                ) : undecided === undefined ? (
+                  <span>Regra conferida por você</span>
+                ) : (
+                  <button type="button" onClick={() => review.onReview(undecided, question)}>
+                    Conferir com o texto
+                  </button>
+                )}
                 {target && (
-                  <a className={styles.shortcut} href={`#${clauseId(target)}`}>
+                  <a
+                    className={styles.shortcut}
+                    data-always={paragraphs.length > LONG_CONTRACT_PARAGRAPHS || undefined}
+                    href={`#${clauseId(target)}`}
+                  >
                     Ver no contrato
                   </a>
                 )}
+                {allRules}
               </div>
             </div>
           </>
         ) : (
-          <p className={styles.suggestion}>{view.explanation}</p>
+          <>
+            <p className={styles.suggestion}>{view.explanation}</p>
+            {review && view.fields[0] && (
+              <button
+                type="button"
+                className={styles.fill}
+                onClick={() => review.onReview(view.fields[0] ?? null, question)}
+              >
+                {review.statuses[view.fields[0]] === "unproven" ? "Conferir a regra" : "Preencher à mão"}
+              </button>
+            )}
+            <div className={styles.actions}>{allRules}</div>
+          </>
         )}
       </section>
 

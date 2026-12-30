@@ -16,6 +16,7 @@ async function readLease(page: Page, text: string) {
   await page.getByRole("link", { name: "Usar meu contrato" }).click();
   await page.getByRole("textbox", { name: "Texto do contrato" }).fill(text);
   await page.getByRole("button", { name: "Ler o contrato" }).click();
+  await page.getByRole("button", { name: "Simular" }).click();
 }
 
 async function expectAccessible(page: Page) {
@@ -35,7 +36,7 @@ test("o que não dá para ler fica fora da conta, com explicação", async ({ pa
   await readLease(page, LEASE.join("\n"));
   await page.getByRole("button", { name: "E se eu atrasar?" }).click();
   await expect(headline(page)).toHaveText("Ainda não dá para calcular o atraso.");
-  await expect(page.locator("main")).toContainText("O contrato trata disso de um jeito");
+  await expect(page.locator("main")).toContainText("O contrato trata disso, mas a leitura não chegou");
   await page.getByRole("button", { name: "E se o aluguel subir?" }).click();
   await expect(headline(page)).toHaveText("O contrato não diz como o aluguel é reajustado.");
   await expectAccessible(page);

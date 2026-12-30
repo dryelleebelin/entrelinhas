@@ -58,7 +58,17 @@ describe("regra que ficou fora da conta", () => {
   test("quando a cláusula existe mas o site não sabe calcular, diz isso", () => {
     expect(describeWith("not-computable")).toMatchObject({
       headline: "Ainda não dá para calcular a saída.",
-      explanation: "O contrato trata disso de um jeito que este site não calcula: a multa por sair antes.",
+      explanation:
+        "O contrato trata disso, mas a leitura não chegou a um valor seguro: a multa por sair antes.",
     });
   });
+});
+
+test("valor informado pela pessoa aparece na origem da conta", () => {
+  const source = (corrected: ("earlyExit" | "late")[]) => {
+    const view = describeQuestion("exit", referenceRules, 9, null, {}, corrected);
+    return view.ok && view.source;
+  };
+  expect(source(["earlyExit"])).toBe("Regra lida das cláusulas 1, 2 e 5, com valor informado por você:");
+  expect(source(["late"])).toBe("Regra lida das cláusulas 1, 2 e 5:");
 });
