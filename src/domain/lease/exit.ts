@@ -1,7 +1,7 @@
 import { divideHalfUp, formatCents, SCALE, toScaled } from "./money";
-import { clauseNumbers, type Simulation } from "./simulation";
+import { clampWhole, clauseNumbers, readRules, type Simulation } from "./simulation";
 import { countOf } from "./text";
-import type { LeaseRules, RuleKey } from "./types";
+import type { LeaseRules } from "./types";
 
 export type ExitResult = {
   /** O que o contrato manda pagar. */
@@ -13,28 +13,23 @@ export type ExitResult = {
 };
 
 export function simulateExit(rules: LeaseRules, monthsCompleted: number): Simulation<ExitResult> {
-  const term = rules.termMonths.value;
-  const penalty = rules.earlyExit.value;
-  const rent = rules.rentCents.value;
+  // Multa em valor fixo não depende do aluguel, então a falta dele não impede a conta.
+  const usedRules =
+    rules.earlyExit.value?.kind === "rents"
+      ? (["termMonths", "rentCents", "earlyExit"] as const)
+      : (["termMonths", "earlyExit"] as const);
+  const read = readRules(rules, usedRules);
+  if (!read.ok) return read;
 
-  if (term === null || penalty === null || (penalty.kind === "rents" && rent === null)) {
-    return { ok: false, reason: "missing", fields: [] };
-  }
-
-  const remainingMonths = term - monthsCompleted;
-  const scaledPenalty =
+  const { termMonths: term, rentCents, earlyExit: penalty } = read.values;
+  const [scaledCents, label] =
     penalty.kind === "rents"
-      ? BigInt(rent ?? 0) * toScaled(penalty.rents)
-      : BigInt(penalty.amountCents) * SCALE;
-  const proportionalCents = divideHalfUp(scaledPenalty * BigInt(remainingMonths), SCALE * BigInt(term));
-  const fullCents = remainingMonths === 0 ? 0 : divideHalfUp(scaledPenalty, SCALE);
+      ? [BigInt(rentCents) * toScaled(penalty.rents), countOf(penalty.rents, "aluguel", "aluguéis")]
+      : [BigInt(penalty.amountCents) * SCALE, formatCents(penalty.amountCents)];
 
-  const usedRules: RuleKey[] =
-    penalty.kind === "rents" ? ["termMonths", "rentCents", "earlyExit"] : ["termMonths", "earlyExit"];
-  const base =
-    penalty.kind === "rents"
-      ? countOf(penalty.rents, "aluguel", "aluguéis")
-      : formatCents(penalty.amountCents);
+  const remainingMonths = term - clampWhole(monthsCompleted, 0, term);
+  const proportionalCents = divideHalfUp(scaledCents * BigInt(remainingMonths), SCALE * BigInt(term));
+  const fullCents = remainingMonths === 0 ? 0 : divideHalfUp(scaledCents, SCALE);
 
   return {
     ok: true,
@@ -43,7 +38,7 @@ export function simulateExit(rules: LeaseRules, monthsCompleted: number): Simula
     remainingMonths,
     alreadyProportional: penalty.proportional,
     clauses: clauseNumbers(rules, usedRules),
-    usedRules,
-    formula: `${base} × ${countOf(remainingMonths, "mês que falta", "meses que faltam")} ÷ ${term}`,
+    usedRules: [...usedRules],
+    formula: `${label} × ${countOf(remainingMonths, "mês que falta", "meses que faltam")} ÷ ${term}`,
   };
 }

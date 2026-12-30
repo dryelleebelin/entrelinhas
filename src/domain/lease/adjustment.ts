@@ -1,6 +1,6 @@
 import { addMonths } from "./dates";
 import { divideHalfUp, SCALE, toScaled } from "./money";
-import { clauseNumbers, type Simulation } from "./simulation";
+import { clauseNumbers, isUsable, readRules, type Simulation } from "./simulation";
 import { formatPercent } from "./text";
 import type { LeaseRules, RuleKey } from "./types";
 
@@ -16,17 +16,18 @@ export type AdjustmentResult = {
 };
 
 export function simulateAdjustment(rules: LeaseRules, percent: number): Simulation<AdjustmentResult> {
-  const rent = rules.rentCents.value;
-  const adjustment = rules.adjustment.value;
-  if (rent === null || adjustment === null) return { ok: false, reason: "missing", fields: [] };
+  const usedRules: RuleKey[] = ["rentCents", "adjustment"];
+  const read = readRules(rules, ["rentCents", "adjustment"]);
+  if (!read.ok) return read;
+  const { rentCents: rent, adjustment } = read.values;
 
   const { capPercent, everyMonths } = adjustment;
   const capped = capPercent !== null && percent > capPercent;
   const appliedPercent = capped ? capPercent : percent;
+  const start = rules.startDate.value;
   const whole = SCALE * 100n;
   const newRentCents = divideHalfUp(BigInt(rent) * (whole + toScaled(appliedPercent)), whole);
 
-  const usedRules: RuleKey[] = ["rentCents", "adjustment"];
   const formula = `aluguel × (1 + ${formatPercent(appliedPercent)})`;
   return {
     ok: true,
@@ -36,7 +37,7 @@ export function simulateAdjustment(rules: LeaseRules, percent: number): Simulati
     extraPerYearCents: (newRentCents - rent) * 12,
     appliedPercent,
     capped,
-    firstDate: rules.startDate.value === null ? null : addMonths(rules.startDate.value, everyMonths),
+    firstDate: start !== null && isUsable(rules, "startDate") ? addMonths(start, everyMonths) : null,
     clauses: clauseNumbers(rules, usedRules),
     usedRules,
     formula: capped ? `${formula}, que é o teto do contrato` : formula,

@@ -4,6 +4,12 @@ function toIso(date: Date): string {
   return `${pad(date.getUTCFullYear(), 4)}-${pad(date.getUTCMonth() + 1, 2)}-${pad(date.getUTCDate(), 2)}`;
 }
 
+/** `true` só para datas que existem: 2026-02-31 seria aceita pelo `Date` como 3 de março. */
+export function isIsoDate(value: string): boolean {
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && toIso(date) === value;
+}
+
 /** Soma meses a uma data AAAA-MM-DD. Se o mês de destino for mais curto, usa o último dia dele. */
 export function addMonths(isoDate: string, months: number): string {
   const date = new Date(`${isoDate}T00:00:00Z`);
