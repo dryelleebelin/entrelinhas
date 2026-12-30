@@ -1,0 +1,8 @@
+.next
+coverage
+playwright-report
+test-results
+referencia
+*.md
+package-lock.json
+next-env.d.ts
