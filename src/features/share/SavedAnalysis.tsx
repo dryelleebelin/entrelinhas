@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { rateFor, type PublishedRates } from "@/domain/indexes/accumulated";
 import { openSharedAnalysis, type SharedAnalysis } from "@/domain/lease/shared-analysis";
+import { Notice } from "@/features/site/Notice";
 import { Simulation } from "@/features/simulation/Simulation";
 import { DeleteLink } from "./DeleteLink";
 import { formatExpiry } from "./links";
-import { SharedNotice } from "./SharedNotice";
 import styles from "./Share.module.css";
 
 type Props = { token: string; analysis: SharedAnalysis; expiresAt: string; rates: PublishedRates };
@@ -21,12 +21,9 @@ export function SavedAnalysis({ token, analysis, expiresAt, rates }: Props) {
 
   if (isDeleted) {
     return (
-      <SharedNotice titleRef={title} title="A análise foi apagada.">
+      <Notice titleRef={title} title="A análise foi apagada." action={<Link href="/">Ver os exemplos</Link>}>
         <p>O texto e as regras não estão mais guardados, e este link não abre para mais ninguém.</p>
-        <Link href="/" className={styles.primary}>
-          Ver os exemplos
-        </Link>
-      </SharedNotice>
+      </Notice>
     );
   }
 

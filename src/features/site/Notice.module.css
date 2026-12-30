@@ -1,0 +1,57 @@
+.notice {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 9vh 28px 60px;
+}
+
+.notice h1 {
+  max-width: 16em;
+  font:
+    600 clamp(28px, 3.3vw, 42px) / 1.08 var(--font-title),
+    serif;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.notice h1:focus {
+  outline: none;
+}
+
+.notice p {
+  max-width: 52ch;
+  margin-top: 14px;
+  font-size: 17px;
+}
+
+.action {
+  margin-top: 26px;
+}
+
+.action > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1.5px solid var(--marker);
+  border-radius: 99px;
+  background: var(--marker);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.action > :hover {
+  border-color: var(--white);
+  background: var(--white);
+}
+
+.action > :focus-visible {
+  outline-color: var(--white);
+}
+
+@media (max-width: 800px) {
+  .notice {
+    padding: 6vh 18px 48px;
+  }
+}

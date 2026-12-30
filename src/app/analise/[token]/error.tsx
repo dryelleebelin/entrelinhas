@@ -1,19 +1,18 @@
 "use client";
 
-import { SharedNotice } from "@/features/share/SharedNotice";
-import styles from "@/features/share/Share.module.css";
-import { PageHeader } from "@/features/site/PageHeader";
+import { NoticePage } from "@/features/site/Notice";
 
-export default function AnalysisError({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
+export default function AnalysisError({ retry }: { retry: () => void }) {
   return (
-    <>
-      <PageHeader />
-      <SharedNotice title="Não conseguimos abrir a análise agora.">
-        <p>O problema é do site, não do link. Se ela ainda está no prazo, continua guardada.</p>
-        <button type="button" className={styles.primary} onClick={retry}>
+    <NoticePage
+      title="Não conseguimos abrir a análise agora."
+      action={
+        <button type="button" onClick={retry}>
           Tentar de novo
         </button>
-      </SharedNotice>
-    </>
+      }
+    >
+      <p>O problema é do site, não do link. Se ela ainda está no prazo, continua guardada.</p>
+    </NoticePage>
   );
 }
