@@ -6,6 +6,7 @@
   --ink: #15172b;
   --ink-soft: #5b5e76;
   --marker: #ffe24a;
+  --page-max: 1440px;
   --sheet-shadow: 0 18px 50px #0b146055;
 }
 
@@ -51,4 +52,19 @@ textarea {
 :focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }

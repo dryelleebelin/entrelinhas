@@ -1,0 +1,80 @@
+.sheet {
+  padding: 34px 38px 26px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 3px 3px 0 0;
+  box-shadow: var(--sheet-shadow);
+  font:
+    17px/1.5 var(--font-title),
+    serif;
+  font-optical-sizing: auto;
+  overflow-wrap: break-word;
+}
+
+.title {
+  margin-bottom: 16px;
+  font:
+    600 21px/1.2 var(--font-title),
+    serif;
+}
+
+.clause {
+  padding: 7px 0;
+  color: var(--ink-soft);
+  scroll-margin-top: 20px;
+  transition: color 0.3s;
+}
+
+.clause b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.clause[data-lit] {
+  color: var(--ink);
+}
+
+.marker {
+  padding: 2px 0;
+  background: linear-gradient(var(--marker), var(--marker)) 0 0 / 0% 100% no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 0.7s;
+}
+
+.marker[data-lit] {
+  background-size: 100% 100%;
+}
+
+.note {
+  margin: 4px 0 8px 22px;
+  padding: 10px 14px;
+  background: var(--blue);
+  color: var(--white);
+  border-radius: 2px 14px 14px 14px;
+  font:
+    14px/1.45 var(--font-ui),
+    sans-serif;
+}
+
+@media (min-width: 1600px) {
+  .sheet {
+    padding: 44px 48px 34px;
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clause,
+  .marker {
+    transition: none;
+  }
+}
+
+/* Em alto contraste o sistema remove o fundo, então o sublinhado marca o trecho. */
+@media (forced-colors: active) {
+  .marker[data-lit] {
+    text-decoration: underline 2px;
+    text-underline-offset: 3px;
+  }
+}
