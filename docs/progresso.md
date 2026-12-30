@@ -83,15 +83,15 @@ Branch: `feat/entrada-do-contrato`
 Branch: `feat/leitura-por-ia`
 
 - [x] Primeiro com respostas gravadas
-- [ ] ~~Depois com a API de verdade~~: retirado, porque o projeto não terá custo
-- [ ] `feat: lê cláusulas por padrões de texto`
+- [x] ~~Depois com a API de verdade~~: retirado, porque o projeto não terá custo
+- [x] `feat: lê cláusulas por padrões de texto`
 - [x] `feat: lê cláusulas com saída estruturada`
 - [x] `feat: confere trechos com o texto original`
 - [x] `feat: limita leituras por visitante e por dia`
 - [x] `test: cobre recusa, corte e contrato malicioso`
-- [ ] Portão: tipos, lint, testes e build sem erro
-- [ ] Comparação visual com `referencia/`
-- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+- [x] Portão: tipos, lint, testes e build sem erro
+- [x] Comparação visual com `referencia/`
+- [x] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
 
 ### 7. Conferência das regras
 
@@ -208,3 +208,4 @@ Branch: `docs/publicacao`
 - 30/12/2026: etapa 6 em andamento. A leitura, os limites e a tela estão prontos e testados com respostas montadas no formato da API: 224 testes de unidade e 134 de navegador. Nenhuma chamada real foi feita: falta a chave da Claude API. A branch só se une à `main` depois desse teste.
 - 30/12/2026: a Dryelle decidiu que o projeto não terá nenhum custo. Não haverá chamada real à Claude API nem avaliação paga, então a etapa 6 não será testada com a API e a etapa 8 não roda como foi escrita.
 - 30/12/2026: com a aprovação da Dryelle, a leitura por IA foi trocada por um leitor em código. A mudança está descrita no começo de `docs/especificacao.md`.
+- 30/12/2026: leitor por padrões de texto no lugar da IA. Portão sem erro e 109 testes de navegador nos cinco perfis. O total caiu de 134 porque saíram as telas de envio à IA. O leitor ainda não foi medido com contratos que ele não conhece: isso é a etapa 8.
