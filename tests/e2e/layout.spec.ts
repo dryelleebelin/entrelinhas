@@ -40,7 +40,7 @@ for (const name of QUESTIONS) {
   });
 }
 
-test("a entrada do contrato cabe em todas as larguras, vazia e com erro, e a leitura também", async ({
+test("a entrada do contrato cabe em todas as larguras, vazia e com erro, e a conferência também", async ({
   page,
 }) => {
   await page.goto("/contrato");
@@ -62,7 +62,12 @@ test("a entrada do contrato cabe em todas as larguras, vazia e com erro, e a lei
     .fill(`O locador aluga a casa. O aluguel é de R$ 900,00. CPF 123.456.789-09 ${unbroken} `.repeat(2));
   await page.getByRole("button", { name: "Ler o contrato" }).click();
   await expect(page.getByRole("region", { name: "Contrato", exact: true })).toBeVisible();
-  await check("leitura");
+  await check("conferência");
+  await page.getByRole("button", { name: /^Saída antecipada/ }).click();
+  await page.getByRole("button", { name: "Preencher", exact: true }).click();
+  await check("formulário");
+  await page.getByRole("button", { name: "Simular" }).click();
+  await check("simulação sem regra");
 });
 
 test("no celular, o atalho leva à primeira cláusula acesa", async ({ page }) => {

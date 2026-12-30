@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { absent, referenceRules } from "./fixtures";
-import { checkRules, withholdUnproven } from "./proof";
+import { applyDecisions } from "./decisions";
+import { checkRules } from "./proof";
 import { simulateExit } from "./exit";
 
 const text =
@@ -44,7 +45,7 @@ describe("checkRules", () => {
   });
 });
 
-describe("withholdUnproven", () => {
+describe("do trecho até a conta", () => {
   const rules = {
     ...referenceRules,
     termMonths: quoted(30, "O prazo da locação é de 30 meses"),
@@ -56,12 +57,13 @@ describe("withholdUnproven", () => {
   };
 
   test("regra sem comprovação não entra na conta e não vira zero", () => {
-    const usable = withholdUnproven(rules, checkRules(text, rules), new Set());
+    const { rules: usable } = applyDecisions(rules, checkRules(text, rules), {});
     expect(simulateExit(usable, 9)).toEqual({ ok: false, reason: "missing", fields: ["earlyExit"] });
   });
 
   test("depois que a pessoa confirma, a regra entra", () => {
-    const usable = withholdUnproven(rules, checkRules(text, rules), new Set(["earlyExit"] as const));
+    const decisions = { earlyExit: { kind: "confirmed" } } as const;
+    const { rules: usable } = applyDecisions(rules, checkRules(text, rules), decisions);
     expect(simulateExit(usable, 9)).toMatchObject({ ok: true, proportionalCents: 504_000 });
   });
 });

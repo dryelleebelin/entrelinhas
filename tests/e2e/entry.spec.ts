@@ -38,6 +38,7 @@ test("o texto colado é lido no navegador, sem nenhum envio", async ({ page }) =
   await sheet(page).fill(LEASE.join("\n"));
   await expectAccessible(page);
   await read(page).click();
+  await page.getByRole("button", { name: "Simular" }).click();
   await expect(headline(page)).toHaveText("Sair no fim de novembro de 2026 custa R$ 3.150,00.");
   expect(sent).toEqual([]);
 });
@@ -47,6 +48,7 @@ test("o PDF vira texto na folha e segue para a simulação", async ({ page }) =>
   await expect(sheet(page)).toHaveValue(/1\. O prazo da locação é de 30 meses/);
   await expect(page.getByText("Lemos o arquivo contrato.pdf. Confira o texto na folha.")).toBeVisible();
   await read(page).click();
+  await page.getByRole("button", { name: "Simular" }).click();
   await expect(headline(page)).toHaveText("Sair no fim de novembro de 2026 custa R$ 3.150,00.");
 });
 
@@ -106,4 +108,15 @@ test("texto vazio ou que não é contrato leva de volta à folha", async ({ page
   await expect(problem(page)).toBeEmpty();
   await read(page).click();
   await expect(problem(page)).toContainText("Não parece um contrato de aluguel");
+});
+
+test("o que a pessoa cola antes de a página terminar de carregar não se perde", async ({ page }) => {
+  await page.route("**/*.js*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.goto("/contrato", { waitUntil: "commit" });
+  await sheet(page).fill(LEASE.join("\n"));
+  await read(page).click();
+  await expect(headline(page)).toHaveText("Confira o que lemos no contrato.");
 });

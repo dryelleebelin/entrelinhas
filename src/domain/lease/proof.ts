@@ -36,16 +36,3 @@ export function checkRules(text: string, rules: LeaseRules): RuleStatuses {
   const keys = Object.keys(rules) as RuleKey[];
   return Object.fromEntries(keys.map((key) => [key, statusOf(key)])) as RuleStatuses;
 }
-
-/** Tira das contas toda regra sem comprovação que a pessoa ainda não confirmou. */
-export function withholdUnproven(
-  rules: LeaseRules,
-  statuses: RuleStatuses,
-  confirmed: ReadonlySet<RuleKey>,
-): LeaseRules {
-  const entries = (Object.keys(rules) as RuleKey[]).map((key) => {
-    const isHeld = statuses[key] === "unproven" && !confirmed.has(key);
-    return [key, isHeld ? { value: null, excerpt: null, number: null } : rules[key]];
-  });
-  return Object.fromEntries(entries) as LeaseRules;
-}

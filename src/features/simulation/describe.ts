@@ -72,7 +72,7 @@ function describeBlocked({ reason, fields }: Blocked, texts: BlockedTexts): Bloc
 
 const HELD_REASONS = [
   ["unproven", "A leitura não bate com o texto do contrato e ficou fora da conta"],
-  ["not-computable", "O contrato trata disso de um jeito que este site não calcula"],
+  ["not-computable", "O contrato trata disso, mas a leitura não chegou a um valor seguro"],
   ["absent", "Falta encontrar no contrato"],
 ] as const;
 
@@ -218,4 +218,10 @@ export function describeAdjustment(
     usedRules: result.usedRules,
     litRules: result.usedRules,
   };
+}
+
+/** Diz na origem da conta quando um valor veio da pessoa, e não da leitura. */
+export function creditPerson(view: QuestionView, corrected: readonly RuleKey[]): QuestionView {
+  if (!view.ok || !view.usedRules.some((rule) => corrected.includes(rule))) return view;
+  return { ...view, source: `${view.source.replace(/:$/, "")}, com valor informado por você:` };
 }

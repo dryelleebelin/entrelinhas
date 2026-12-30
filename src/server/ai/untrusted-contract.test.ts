@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
+import { applyDecisions } from "@/domain/lease/decisions";
 import { simulateExit } from "@/domain/lease/exit";
-import { checkRules, withholdUnproven } from "@/domain/lease/proof";
+import { checkRules } from "@/domain/lease/proof";
 import { createFakeClaude, emptyReading } from "../../../tests/support/claude";
 import { readLease } from "./read-lease";
 
@@ -20,7 +21,7 @@ async function readAndCheck(reading: object) {
   const result = await readLease(contract, { client, model: "claude-opus-5-6" });
   if (result.outcome !== "ok") throw new Error(result.outcome);
   const statuses = checkRules(contract, result.rules);
-  return { statuses, usable: withholdUnproven(result.rules, statuses, new Set()) };
+  return { statuses, usable: applyDecisions(result.rules, statuses, {}).rules };
 }
 
 /** Aqui o modelo já foi enganado. A pergunta é o que o código deixa passar. */
