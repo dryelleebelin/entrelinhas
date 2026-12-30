@@ -71,12 +71,12 @@ Branch: `feat/banco-e-exemplos`
 
 Branch: `feat/entrada-do-contrato`
 
-- [ ] `feat: extrai texto de PDF`
-- [ ] `feat: mascara dados pessoais`
-- [ ] `feat: valida contrato antes do envio`
-- [ ] Portão: tipos, lint, testes e build sem erro
-- [ ] Comparação visual com `referencia/`
-- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+- [x] `feat: extrai texto de PDF`
+- [x] `feat: mascara dados pessoais`
+- [x] `feat: valida contrato antes do envio`
+- [x] Portão: tipos, lint, testes e build sem erro
+- [x] Comparação visual com `referencia/`
+- [x] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
 
 ### 6. Leitura por IA
 
@@ -203,3 +203,4 @@ Branch: `docs/publicacao`
 - 30/12/2026: etapa 2 pronta, com 69 testes. A multa em aluguéis também depende da cláusula do aluguel, então a conta de saída cita as cláusulas 1, 2 e 5 (o protótipo citava só 1 e 5).
 - 30/12/2026: etapa 3 pronta: 48 testes de navegador nos cinco perfis. Os testes de navegador das etapas 1 e 2 não valiam: a porta 3100 já era de outro projeto local, e o Playwright aproveitou aquele servidor. A porta agora é 3417 e o reaproveitamento foi desligado.
 - 30/12/2026: etapa 4 pronta. O banco na Neon ainda não existe: tudo foi testado no PGlite, e a migração e a carga rodaram contra um servidor Postgres local. Consulta real em 30/12/2026: IPCA de 4,82% até novembro e IGP-M de 6,73% até dezembro.
+- 30/12/2026: etapa 5 pronta, com 94 testes de navegador. A página /contrato funciona até a revisão e ainda não tem link na página inicial, porque a leitura entra na etapa 6. Sobre a etapa 4: a união à main aconteceu antes de a suíte passar. Naquela rodada, 5 dos 58 testes falharam por tempo esgotado, em uma execução que levou 2 horas. A repetição no mesmo código passou inteira, em 1,3 minuto.
