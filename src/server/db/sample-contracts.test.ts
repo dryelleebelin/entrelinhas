@@ -7,6 +7,7 @@ import { createTestDatabase } from "../../../tests/support/database";
 import type { Database } from "./client";
 import { loadSampleContracts, seedSampleContracts } from "./sample-contracts";
 import { SAMPLE_CONTRACTS } from "./sample-contracts.data";
+import { readContract } from "@/domain/reader/read-contract";
 import { sampleContracts } from "./schema";
 
 describe("contratos de exemplo", () => {
@@ -62,4 +63,8 @@ describe("carga no banco", () => {
     await db.update(sampleContracts).set({ rules: { termMonths: "30" } as never });
     expect(await loadSampleContracts(db)).toEqual(SAMPLE_CONTRACTS);
   });
+});
+
+test.each(SAMPLE_CONTRACTS)("o leitor chega às mesmas regras conferidas à mão: $label", ({ text, rules }) => {
+  expect(readContract(text)).toEqual(rules);
 });

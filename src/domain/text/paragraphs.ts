@@ -11,7 +11,9 @@ export type Paragraph = {
 export type KeyedRange = TextRange & { key: string };
 export type Segment = { text: string; keys: string[] };
 
-const NUMBERED = /^(cl[áa]usula\s+[\p{L}\d]+(?:\s*[.:–—-])?|\d+(?:[.)]|(?:\.\d+)+[.)]?))\s+/iu;
+/** O segundo termo cobre "Cláusula Décima Segunda". */
+const NUMBERED =
+  /^(cl[áa]usula\s+[\p{L}\d]+(?:\s+(?:primeira|segunda|terceira|quarta|quinta|sexta|s[ée]tima|oitava|nona))?(?:\s*[.:–—-])?|\d+(?:[.)]|(?:\.\d+)+[.)]?))\s+/iu;
 
 export function startsClause(line: string): boolean {
   return NUMBERED.test(line);

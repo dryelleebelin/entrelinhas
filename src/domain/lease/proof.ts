@@ -1,4 +1,5 @@
 import { findExcerpt } from "../text/excerpts";
+import { moneyIn } from "../text/numbers";
 import type { Clause, LeaseRules, RuleKey } from "./types";
 
 /**
@@ -16,13 +17,7 @@ function isInContract(text: string, excerpt: string | null): excerpt is string {
   return findExcerpt(text, excerpt) !== null;
 }
 
-/** Valores escritos em algarismos no trecho, em centavos: "R$ 2.400,00" vira 240000. */
-function amountsIn(excerpt: string): number[] {
-  const matches = excerpt.match(/\d+(?:\.\d{3})*(?:,\d{1,2})?/g) ?? [];
-  return matches.map((match) => Math.round(Number(match.replaceAll(".", "").replace(",", ".")) * 100));
-}
-
-function moneyIn(rules: LeaseRules, key: RuleKey): number | null {
+function moneyOf(rules: LeaseRules, key: RuleKey): number | null {
   if (key === "rentCents") return rules.rentCents.value;
   const penalty = rules.earlyExit.value;
   return key === "earlyExit" && penalty?.kind === "fixed" ? penalty.amountCents : null;
@@ -35,8 +30,8 @@ export function checkRules(text: string, rules: LeaseRules): RuleStatuses {
     const isQuoted = isInContract(text, excerpt);
     if (value === null) return isQuoted ? "not-computable" : "absent";
     if (!isQuoted) return "unproven";
-    const money = moneyIn(rules, key);
-    return money === null || amountsIn(excerpt ?? "").includes(money) ? "proven" : "unproven";
+    const money = moneyOf(rules, key);
+    return money === null || moneyIn(excerpt ?? "").includes(money) ? "proven" : "unproven";
   };
   const keys = Object.keys(rules) as RuleKey[];
   return Object.fromEntries(keys.map((key) => [key, statusOf(key)])) as RuleStatuses;
