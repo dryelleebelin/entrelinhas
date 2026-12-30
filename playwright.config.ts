@@ -30,5 +30,7 @@ export default defineConfig({
     // Nunca aproveita um servidor aberto: outro projeto na mesma porta passaria por este.
     reuseExistingServer: false,
     stderr: "pipe",
+    // Vazio de propósito: os testes nunca usam o banco de quem roda.
+    env: { DATABASE_URL: "" },
   },
 });

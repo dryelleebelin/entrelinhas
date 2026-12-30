@@ -6,6 +6,7 @@ import { simulateLate } from "@/domain/lease/late";
 import { formatCents } from "@/domain/lease/money";
 import { isUsable, type Blocked } from "@/domain/lease/simulation";
 import { countOf, formatDay, formatMonth, formatPercent, listClauses } from "@/domain/lease/text";
+import type { RuleStatuses } from "@/domain/lease/proof";
 import type { LeaseRules, PriceIndex, RuleKey } from "@/domain/lease/types";
 
 export type Amount = { label: string; value: string };
@@ -28,7 +29,14 @@ export type AnswerView = {
   litRules: RuleKey[];
 };
 
-export type BlockedView = { ok: false; headline: string; explanation: string; fields: RuleKey[] };
+export type BlockedView = {
+  ok: false;
+  headline: string;
+  /** Manchete para quando o contrato fala do assunto, mas a conta não sai. */
+  incompleteHeadline: string;
+  explanation: string;
+  fields: RuleKey[];
+};
 export type QuestionView = AnswerView | BlockedView;
 
 const RULE_NAMES: Record<RuleKey, string> = {
@@ -53,12 +61,30 @@ function describeBlocked({ reason, fields }: Blocked, texts: BlockedTexts): Bloc
   return {
     ok: false,
     headline: onlyMainIsMissing ? texts.absent : texts.incomplete,
+    incompleteHeadline: texts.incomplete,
     explanation:
       reason === "missing"
         ? `Falta encontrar no contrato: ${names}.`
         : `Confira ${problem} fazer a conta: ${names}.`,
     fields,
   };
+}
+
+const HELD_REASONS = [
+  ["unproven", "A leitura não bate com o texto do contrato e ficou fora da conta"],
+  ["not-computable", "O contrato trata disso de um jeito que este site não calcula"],
+  ["absent", "Falta encontrar no contrato"],
+] as const;
+
+/** Uma regra retida não é uma regra ausente: a tela não pode dizer que o contrato é omisso. */
+export function explainHeldRules(view: BlockedView, statuses: Partial<RuleStatuses>): BlockedView {
+  const isHeld = view.fields.some((field) => ["unproven", "not-computable"].includes(statuses[field] ?? ""));
+  if (!isHeld) return view;
+  const sentences = HELD_REASONS.flatMap(([status, sentence]) => {
+    const names = view.fields.filter((field) => statuses[field] === status).map((field) => RULE_NAMES[field]);
+    return names.length === 0 ? [] : [`${sentence}: ${list.format(names)}.`];
+  });
+  return { ...view, headline: view.incompleteHeadline, explanation: sentences.join(" ") };
 }
 
 function whenLeaving(rules: LeaseRules, months: number): string {

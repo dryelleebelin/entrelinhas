@@ -4,7 +4,7 @@ export const MAX_CONTRACT_CHARACTERS = 60_000;
 export type ContractTextProblem = "empty" | "too-short" | "too-long" | "not-a-lease";
 export type ContractTextCheck = { ok: true } | { ok: false; reason: ContractTextProblem };
 
-/** Evita gastar uma leitura com um texto que claramente não é um contrato de aluguel. */
+/** Avisa quando o texto claramente não é um contrato de aluguel. */
 export function checkContractText(text: string): ContractTextCheck {
   const length = text.trim().length;
   if (length === 0) return { ok: false, reason: "empty" };

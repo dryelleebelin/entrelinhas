@@ -12,7 +12,7 @@ const LEASE = [
 
 const sheet = (page: Page) => page.getByRole("textbox", { name: "Texto do contrato" });
 const headline = (page: Page) => page.getByRole("heading", { level: 1 });
-const review = (page: Page) => page.getByRole("button", { name: "Revisar o texto" });
+const read = (page: Page) => page.getByRole("button", { name: "Ler o contrato" });
 const problem = (page: Page) => page.locator("main").getByRole("alert");
 
 const choosePdf = (page: Page, bytes: Uint8Array, name = "contrato.pdf") =>
@@ -30,36 +30,24 @@ test.beforeEach(async ({ page }) => {
   await expect(headline(page)).toHaveText("Cole seu contrato ou envie o PDF.");
 });
 
-test("o texto colado é mascarado no navegador, sem nenhum envio", async ({ page }) => {
+test("o texto colado é lido no navegador, sem nenhum envio", async ({ page }) => {
   const sent: string[] = [];
   page.on("request", (request) => {
     if (request.method() !== "GET") sent.push(request.url());
   });
   await sheet(page).fill(LEASE.join("\n"));
   await expectAccessible(page);
-  await review(page).click();
-
-  await expect(headline(page)).toHaveText("É este o texto que a IA vai ler.");
-  await expect(headline(page)).toBeFocused();
-  await expect(page.getByText("Trocamos por rótulos 1 CPF e 1 telefone.")).toBeVisible();
-  await expect(page.locator("mark")).toHaveText(["[CPF]", "[telefone]"]);
-  await expect(page.getByText("123.456.789-09")).toHaveCount(0);
-  await expect(page.getByText("R$ 1.500,00")).toBeVisible();
-  await page.waitForTimeout(800); // o marca-texto termina de crescer
-  await expectAccessible(page);
+  await read(page).click();
+  await expect(headline(page)).toHaveText("Sair no fim de novembro de 2026 custa R$ 3.150,00.");
   expect(sent).toEqual([]);
-
-  await page.getByRole("button", { name: "Editar o texto" }).click();
-  await expect(sheet(page)).toHaveValue(LEASE.join("\n"));
-  await expect(sheet(page)).toBeFocused();
 });
 
-test("o PDF vira texto na folha e segue para a revisão", async ({ page }) => {
+test("o PDF vira texto na folha e segue para a simulação", async ({ page }) => {
   await choosePdf(page, createPdf([LEASE]));
   await expect(sheet(page)).toHaveValue(/1\. O prazo da locação é de 30 meses/);
   await expect(page.getByText("Lemos o arquivo contrato.pdf. Confira o texto na folha.")).toBeVisible();
-  await review(page).click();
-  await expect(page.locator("mark")).toHaveText(["[CPF]", "[telefone]"]);
+  await read(page).click();
+  await expect(headline(page)).toHaveText("Sair no fim de novembro de 2026 custa R$ 3.150,00.");
 });
 
 test("o PDF pode ser solto na folha", async ({ page }) => {
@@ -102,20 +90,20 @@ test("enquanto o PDF é lido, a tela avisa e não aceita outro", async ({ page }
   });
   await choosePdf(page, createPdf([LEASE]));
   await expect(page.getByRole("button", { name: "Lendo o PDF" })).toBeDisabled();
-  await expect(review(page)).toBeDisabled();
+  await expect(read(page)).toBeDisabled();
   await expectAccessible(page);
   release();
-  await expect(review(page)).toBeEnabled();
+  await expect(read(page)).toBeEnabled();
 });
 
 test("texto vazio ou que não é contrato leva de volta à folha", async ({ page }) => {
-  await review(page).click();
+  await read(page).click();
   await expect(problem(page)).toContainText("A folha está vazia");
   await expect(sheet(page)).toBeFocused();
   await expect(sheet(page)).toHaveAccessibleDescription(/A folha está vazia/);
 
   await sheet(page).fill("Receita de bolo: misture farinha, ovos e leite. ".repeat(10));
   await expect(problem(page)).toBeEmpty();
-  await review(page).click();
+  await read(page).click();
   await expect(problem(page)).toContainText("Não parece um contrato de aluguel");
 });

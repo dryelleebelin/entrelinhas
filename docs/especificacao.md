@@ -2,6 +2,17 @@
 
 Cópia fiel das seções 2 a 6 e 10 da especificação aprovada. A numeração original foi mantida. As etapas ficam em `docs/progresso.md`, e as regras de trabalho, em `CLAUDE.md`.
 
+## Mudança aprovada em 30/12/2026: leitura por código
+
+O projeto não pode ter nenhum custo. Por isso a leitura por IA saiu do site, e quem localiza as cláusulas é um leitor em código, por padrões de texto. Onde o texto abaixo fala em leitura por IA, vale o que está aqui:
+
+- O leitor roda no navegador. O texto colado não sai do aparelho. O PDF ainda passa pelo servidor para virar texto.
+- Ele devolve o mesmo formato previsto para a IA: valor, trecho literal e número da cláusula. A conferência dos trechos continua valendo.
+- Se o texto é contraditório ou ele não chega a um valor seguro, aponta a cláusula sem valor. A pessoa preenche o que faltar.
+- Não há limite de uso, aviso de envio nem etapa de revisar o texto antes do envio, porque não há envio. O mascaramento passa a valer para o link privado.
+- A avaliação da seção 4 mede o leitor, é gratuita e tem a mesma meta.
+- O código da leitura por IA fica no repositório, desligado. Ele só foi testado com respostas simuladas, e o README precisa dizer isso.
+
 ## 2. Objetivo e conceito
 
 **O problema:** quem aluga um imóvel assina sem saber quanto custa sair antes, atrasar ou sofrer um reajuste. A conta está no contrato, mas escondida no texto.

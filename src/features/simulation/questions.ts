@@ -1,8 +1,15 @@
 import type { IndexRate } from "@/domain/indexes/accumulated";
+import type { RuleStatuses } from "@/domain/lease/proof";
 import { isUsable } from "@/domain/lease/simulation";
 import { formatPercent } from "@/domain/lease/text";
 import type { LeaseRules } from "@/domain/lease/types";
-import { describeAdjustment, describeExit, describeLate, type QuestionView } from "./describe";
+import {
+  describeAdjustment,
+  describeExit,
+  describeLate,
+  explainHeldRules,
+  type QuestionView,
+} from "./describe";
 
 export type QuestionKey = "exit" | "late" | "adjustment";
 export type RangeSettings = {
@@ -82,8 +89,13 @@ export function describeQuestion(
   rules: LeaseRules,
   value: number,
   rate: IndexRate | null,
+  statuses: Partial<RuleStatuses> = {},
 ): QuestionView {
-  if (question === "exit") return describeExit(rules, value);
-  if (question === "late") return describeLate(rules, value);
-  return describeAdjustment(rules, value, rate);
+  const view =
+    question === "exit"
+      ? describeExit(rules, value)
+      : question === "late"
+        ? describeLate(rules, value)
+        : describeAdjustment(rules, value, rate);
+  return view.ok ? view : explainHeldRules(view, statuses);
 }

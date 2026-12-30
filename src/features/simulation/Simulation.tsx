@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { IndexRate } from "@/domain/indexes/accumulated";
 import type { LeaseContract } from "@/domain/lease/contract";
+import type { RuleStatuses } from "@/domain/lease/proof";
 import type { RuleKey } from "@/domain/lease/types";
 import { findExcerpt } from "@/domain/text/excerpts";
 import { splitParagraphs, type KeyedRange } from "@/domain/text/paragraphs";
@@ -40,9 +41,11 @@ type Props = {
   contract: LeaseContract;
   /** Acumulado do índice deste contrato, ou `null` se não foi possível consultar. */
   rate: IndexRate | null;
+  /** Como cada regra foi comprovada. Sem isso, as regras já estão conferidas. */
+  statuses?: RuleStatuses;
 };
 
-export function Simulation({ contract, rate }: Props) {
+export function Simulation({ contract, rate, statuses }: Props) {
   const { rules, text } = contract;
   const [question, setQuestion] = useState<QuestionKey>("exit");
   const [values, setValues] = useState(() => initialValues(rules, rate));
@@ -53,7 +56,7 @@ export function Simulation({ contract, rate }: Props) {
 
   const settings = rangeFor(question, rules, rate);
   const value = Math.min(settings.max, Math.max(settings.min, values[question]));
-  const view = describeQuestion(question, rules, value, rate);
+  const view = describeQuestion(question, rules, value, rate, statuses);
   const litRules = view.ok ? view.litRules : [];
   const target = firstLitClause(paragraphs, ranges, litRules);
 

@@ -22,3 +22,13 @@ export function accumulatedOver12Months(rates: MonthlyRate[]): AccumulatedRate |
   const factor = recent.reduce((total, { percent }) => total * (1 + percent / 100), 1);
   return { percent: Math.round((factor - 1) * 10_000) / 100, throughMonth: last.month };
 }
+
+/** Último acumulado dos índices que o site consulta. `null` quando não foi possível consultar. */
+export type PublishedRates = { IPCA: IndexRate | null; "IGP-M": IndexRate | null };
+
+export function rateFor(
+  rates: PublishedRates,
+  index: "IPCA" | "IGP-M" | "other" | undefined,
+): IndexRate | null {
+  return index === undefined || index === "other" ? null : rates[index];
+}

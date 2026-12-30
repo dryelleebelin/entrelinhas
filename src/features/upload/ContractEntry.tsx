@@ -1,45 +1,33 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { useRef, useState, type DragEvent } from "react";
 import { checkContractText } from "@/domain/text/contract-text";
-import { maskPersonalData } from "@/domain/text/mask";
+import { joinWrappedLines } from "@/domain/text/wrapped-lines";
 import sheet from "@/features/sheet/ContractSheet.module.css";
 import styles from "./ContractEntry.module.css";
-import { MaskedSheet } from "./MaskedSheet";
-import { describeMasked, PROBLEMS, type EntryProblem } from "./messages";
+import { PROBLEMS, type EntryProblem } from "./messages";
 import { readPdf } from "./read-pdf";
 
-type Step = "writing" | "reading" | "review";
+type Props = {
+  /** Recebe o texto já conferido, com cada parágrafo em uma linha. */
+  onSubmit: (text: string) => void;
+};
+
 const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes("Files");
 
-export function ContractEntry() {
-  const [step, setStep] = useState<Step>("writing");
+export function ContractEntry({ onSubmit }: Props) {
   const [text, setText] = useState("");
+  const [isOpening, setIsOpening] = useState(false);
   const [problem, setProblem] = useState<EntryProblem | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
   const fileInput = useRef<HTMLInputElement>(null);
   const textField = useRef<HTMLTextAreaElement>(null);
-  const reviewTitle = useRef<HTMLHeadingElement>(null);
-  const previousStep = useRef<Step>("writing");
-
-  const masked = useMemo(() => maskPersonalData(text.trim()), [text]);
-
-  // O foco acompanha a troca de tela, para quem usa teclado ou leitor de tela.
-  useEffect(() => {
-    if (step === "review") {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      reviewTitle.current?.focus({ preventScroll: true });
-    } else if (previousStep.current === "review") {
-      textField.current?.focus();
-    }
-    previousStep.current = step;
-  }, [step]);
 
   async function openPdf(file: File | undefined) {
-    if (file === undefined || step === "reading") return;
-    setStep("reading");
+    if (file === undefined || isOpening) return;
+    setIsOpening(true);
     setProblem(null);
     setFileName(null);
     const result = await readPdf(file);
@@ -49,42 +37,19 @@ export function ContractEntry() {
     } else {
       setProblem(result.reason);
     }
-    setStep("writing");
+    setIsOpening(false);
   }
 
-  function startReview() {
+  function submit() {
     const check = checkContractText(text);
     if (check.ok) {
-      setStep("review");
+      onSubmit(joinWrappedLines(text));
       return;
     }
     setProblem(check.reason);
     textField.current?.focus();
   }
 
-  if (step === "review") {
-    return (
-      <main className={styles.layout}>
-        <div className={`${styles.intro} ${styles.sticky}`}>
-          <h1 ref={reviewTitle} tabIndex={-1}>
-            É este o texto que a IA vai ler.
-          </h1>
-          <p>{describeMasked(masked.found)}</p>
-          <p>Nomes e endereços continuam no texto. Se não quiser enviar algum, apague antes de seguir.</p>
-          <div className={styles.buttons}>
-            <button type="button" className={styles.secondary} onClick={() => setStep("writing")}>
-              Editar o texto
-            </button>
-          </div>
-        </div>
-        <div className={styles.paper}>
-          <MaskedSheet text={masked.text} />
-        </div>
-      </main>
-    );
-  }
-
-  const isReading = step === "reading";
   return (
     <main
       className={styles.layout}
@@ -113,10 +78,10 @@ export function ContractEntry() {
           <button
             type="button"
             className={styles.secondary}
-            disabled={isReading}
+            disabled={isOpening}
             onClick={() => fileInput.current?.click()}
           >
-            {isReading ? "Lendo o PDF" : "Escolher PDF"}
+            {isOpening ? "Lendo o PDF" : "Escolher PDF"}
           </button>
           <span className={styles.hint}>
             Até 4 MB. <span>Também dá para soltar o arquivo na folha.</span>
@@ -144,7 +109,7 @@ export function ContractEntry() {
           placeholder="Cole aqui o texto do contrato"
           spellCheck={false}
           value={text}
-          readOnly={isReading}
+          readOnly={isOpening}
           onChange={(event) => {
             setText(event.target.value);
             setProblem(null);
@@ -162,13 +127,12 @@ export function ContractEntry() {
         <div className={styles.privacy}>
           <h2>O que acontece com o seu contrato</h2>
           <p>
-            O PDF passa pelo nosso servidor só para virar texto e não fica guardado. CPF, RG, telefone, e-mail
-            e dados bancários são trocados por rótulos no seu navegador. Nada vai para a IA antes de você
-            revisar.
+            O texto colado é lido no seu navegador e não sai dele. O PDF passa pelo nosso servidor só para
+            virar texto e não fica guardado.
           </p>
         </div>
-        <button type="button" className={styles.primary} disabled={isReading} onClick={startReview}>
-          Revisar o texto
+        <button type="button" className={styles.primary} disabled={isOpening} onClick={submit}>
+          Ler o contrato
         </button>
       </div>
     </main>

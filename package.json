@@ -24,6 +24,7 @@
     "db:local": "pglite-server --db=.data/postgres --port=5433 --max-connections=5"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "drizzle-orm": "0.45.4",
     "next": "16.5.3",
     "pg": "8.23.1",

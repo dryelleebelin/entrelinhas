@@ -78,18 +78,20 @@ Branch: `feat/entrada-do-contrato`
 - [x] Comparação visual com `referencia/`
 - [x] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
 
-### 6. Leitura por IA
+### 6. Leitura do contrato
 
 Branch: `feat/leitura-por-ia`
 
-- [ ] Primeiro com respostas gravadas, depois com a API de verdade
-- [ ] `feat: lê cláusulas com saída estruturada`
-- [ ] `feat: confere trechos com o texto original`
-- [ ] `feat: limita leituras por visitante e por dia`
-- [ ] `test: cobre recusa, corte e contrato malicioso`
-- [ ] Portão: tipos, lint, testes e build sem erro
-- [ ] Comparação visual com `referencia/`
-- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+- [x] Primeiro com respostas gravadas
+- [x] ~~Depois com a API de verdade~~: retirado, porque o projeto não terá custo
+- [x] `feat: lê cláusulas por padrões de texto`
+- [x] `feat: lê cláusulas com saída estruturada`
+- [x] `feat: confere trechos com o texto original`
+- [x] `feat: limita leituras por visitante e por dia`
+- [x] `test: cobre recusa, corte e contrato malicioso`
+- [x] Portão: tipos, lint, testes e build sem erro
+- [x] Comparação visual com `referencia/`
+- [x] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
 
 ### 7. Conferência das regras
 
@@ -105,7 +107,6 @@ Branch: `feat/conferencia-das-regras`
 
 Branch: `test/avaliacao-da-leitura`
 
-- [ ] Custo estimado informado e aprovado antes de rodar
 - [ ] `test: adiciona avaliação da leitura de contratos`
 - [ ] `docs: registra resultado da avaliação`
 - [ ] Portão: tipos, lint, testes e build sem erro
@@ -204,3 +205,7 @@ Branch: `docs/publicacao`
 - 30/12/2026: etapa 3 pronta: 48 testes de navegador nos cinco perfis. Os testes de navegador das etapas 1 e 2 não valiam: a porta 3100 já era de outro projeto local, e o Playwright aproveitou aquele servidor. A porta agora é 3417 e o reaproveitamento foi desligado.
 - 30/12/2026: etapa 4 pronta. O banco na Neon ainda não existe: tudo foi testado no PGlite, e a migração e a carga rodaram contra um servidor Postgres local. Consulta real em 30/12/2026: IPCA de 4,82% até novembro e IGP-M de 6,73% até dezembro.
 - 30/12/2026: etapa 5 pronta, com 94 testes de navegador. A página /contrato funciona até a revisão e ainda não tem link na página inicial, porque a leitura entra na etapa 6. Sobre a etapa 4: a união à main aconteceu antes de a suíte passar. Naquela rodada, 5 dos 58 testes falharam por tempo esgotado, em uma execução que levou 2 horas. A repetição no mesmo código passou inteira, em 1,3 minuto.
+- 30/12/2026: etapa 6 em andamento. A leitura, os limites e a tela estão prontos e testados com respostas montadas no formato da API: 224 testes de unidade e 134 de navegador. Nenhuma chamada real foi feita: falta a chave da Claude API. A branch só se une à `main` depois desse teste.
+- 30/12/2026: a Dryelle decidiu que o projeto não terá nenhum custo. Não haverá chamada real à Claude API nem avaliação paga, então a etapa 6 não será testada com a API e a etapa 8 não roda como foi escrita.
+- 30/12/2026: com a aprovação da Dryelle, a leitura por IA foi trocada por um leitor em código. A mudança está descrita no começo de `docs/especificacao.md`.
+- 30/12/2026: leitor por padrões de texto no lugar da IA. Portão sem erro e 109 testes de navegador nos cinco perfis. O total caiu de 134 porque saíram as telas de envio à IA. O leitor ainda não foi medido com contratos que ele não conhece: isso é a etapa 8.
