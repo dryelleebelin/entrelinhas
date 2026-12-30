@@ -26,6 +26,6 @@ export function readContract(contract: string): LeaseRules {
     adjustment: eachWindow(readAdjustment),
     late: eachWindow(readLate),
     earlyExit: eachWindow(readEarlyExit),
-    noticeDays: each(readNotice),
+    noticeDays: eachWindow(readNotice),
   };
 }

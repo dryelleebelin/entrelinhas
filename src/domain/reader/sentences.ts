@@ -40,7 +40,7 @@ function parseRoman(text: string): number {
 /** "Cláusula Décima Segunda –" vira "12", e "3.1." vira "3.1". */
 export function clauseNumber(label: string): string | null {
   const digits = /\d+(?:\.\d+)*/.exec(label)?.[0];
-  if (digits !== undefined) return digits;
+  if (digits !== undefined) return digits.replace(/\b0+(?=\d)/g, "");
   const words =
     fold(label)
       .match(/[a-z]+/g)

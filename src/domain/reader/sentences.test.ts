@@ -71,3 +71,8 @@ describe("título da cláusula", () => {
     expect(headings("Multa: três aluguéis.")[0]?.[1]).toContain("três aluguéis.");
   });
 });
+
+test("zero à esquerda não muda o número da cláusula", () => {
+  expect(clauseNumber("Cláusula 02.")).toBe("2");
+  expect(clauseNumber("10.02")).toBe("10.2");
+});

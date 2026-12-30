@@ -26,16 +26,21 @@ const LABELS = [
 ];
 const NUMBERED = new RegExp(`^(${LABELS.join("|")})\\s+`, "iu");
 
+/** "VI - Do reajuste." é cláusula só quando nada mais tem número. Senão, é inciso da cláusula anterior. */
+const ROMAN = /^([IVXL]{1,7}\s*[.)–—-])\s+/u;
+
 export function startsClause(line: string): boolean {
-  return NUMBERED.test(line);
+  return NUMBERED.test(line) || ROMAN.test(line);
 }
 
 export function splitParagraphs(contract: string): Paragraph[] {
-  return [...contract.matchAll(/[^\n]+/g)].flatMap((line) => {
+  const lines = [...contract.matchAll(/[^\n]+/g)];
+  const isRomanOnly = !lines.some((line) => NUMBERED.test(line[0].trim()));
+  return lines.flatMap((line) => {
     const text = line[0].trim();
     if (text === "") return [];
     const lineStart = line.index + line[0].indexOf(text);
-    const numbered = NUMBERED.exec(text);
+    const numbered = NUMBERED.exec(text) ?? (isRomanOnly ? ROMAN.exec(text) : null);
     if (!numbered) return [{ label: null, text, start: lineStart }];
     return [
       {

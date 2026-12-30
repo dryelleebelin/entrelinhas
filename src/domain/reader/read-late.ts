@@ -11,6 +11,7 @@ const FINE_AFTER = `${PERCENT}\\s*,?\\s*(?:a mais\\s+)?(?:de|a titulo de)\\s+mul
 const INTEREST = `\\bjuros\\b((?:(?!multa)[^%;]){0,60}?)${PERCENT}\\s*${RATE_UNIT}?`;
 const INTEREST_AFTER = `()${PERCENT}\\s*(?:ao mes\\s+)?(?:de|a titulo de)\\s+juros[^%.;]{0,20}?${RATE_UNIT}`;
 
+const NO_FINE = /\b(?:nao|sem)\b[^.;%]{0,25}\bmulta\b/;
 const NO_INTEREST = /\b(?:nao|sem)\b[^.;%]{0,25}\bjuros\b/;
 
 function monthlyRate(rate: number | null, unit: string | null): number | null {
@@ -42,7 +43,7 @@ export function readLate(sentences: Sentence[], index: number): Candidate<LateFe
 
   const finePercent = fine
     ? quantity(`${fine.match[1]}${fine.match[2] ?? ""}`)
-    : mentions(/\bmulta\b/)
+    : mentions(/\bmulta\b/) && !mentions(NO_FINE)
       ? null
       : 0;
   const rate = interest ? quantity(`${interest.match[2]}${interest.match[3] ?? ""}`) : null;

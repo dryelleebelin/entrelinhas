@@ -7,7 +7,7 @@ const RENT_WORDS =
   "(?:aluguel|alugueis|locatici\\w*|pela locacao|contraprestacao|(?:quantia|importancia|valor|preco|prestacao|remuneracao|renda) mensal|mensalidade)";
 const DISCOUNT = /descont|abat|abono|bonific|bonus|deduc|dispensad|incentivo|adiantad|antecipa|\btira\b/;
 const NOT_RENT = new RegExp(
-  `cauc|garanti|deposit|multa|penalid|indeniz|condomini|iptu|taxa|seguro|agua|energia|\\batras|${DISCOUNT.source}`,
+  `primeir[oa] (?:pagamento|parcela|aluguel|mes)|\\bao custo|limpeza|manutenc|cauc|garanti|deposit|multa|penalid|indeniz|condomini|iptu|taxa|seguro|agua|energia|\\batras|${DISCOUNT.source}`,
 );
 const MONTHLY = "(?:mensa|por mes|ao mes|(?:cada|todo) mes|todos os meses)";
 
@@ -61,7 +61,7 @@ export function readDueDay(sentence: Sentence): Candidate<number>[] {
   const { folded } = sentence;
   const isTopic = isAbout("rent", sentence);
   const isRent = find(RENT_WORDS, folded) !== null;
-  if (!isTopic && !/venc|\bpag|exigi|todo dia/.test(folded)) return [];
+  if (!isTopic && !/venc|\bpag|\bquit|exigi|todo dia/.test(folded)) return [];
   if (!isTopic && !isRent && (LATE.test(folded) || NOT_RENT.test(folded.replace(DISCOUNT, "")))) return [];
   const isDiscount = DISCOUNT.test(folded.slice(0, folded.search(/\bdia\b/) + 60));
   const score =

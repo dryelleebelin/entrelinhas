@@ -29,7 +29,12 @@ const CAP_WORDS =
 function readInterval(sentences: Sentence[]): { months: number | null; at: Sentence } | null {
   const yearly = findIn(sentences, "anual|(?:por|cada|todo) ano\\b|todos os anos|aniversario do contrato");
   const counted = findIn(sentences, `\\b(?:cada|em)\\b[^.;]{0,20}?(${NUMBER})\\s+mes`);
+  const years = findIn(sentences, `\\bcada\\b[^.;]{0,20}?(${NUMBER})\\s+anos?\\b`);
   if (counted) return { months: quantity(counted.match[1]), at: counted.at };
+  if (years) {
+    const amount = quantity(years.match[1]);
+    return { months: amount === null ? null : amount * 12, at: years.at };
+  }
   return yearly && { months: 12, at: yearly.at };
 }
 

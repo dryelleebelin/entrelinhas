@@ -12,7 +12,7 @@ const COST = /\bpag|\bdever[ai]|arcar|custa|cobrad|implicara/;
 const PROPORTIONAL =
   /proporc|pro rata|(?:reduz\w*|diminu\w*|descont\w*|abat\w*)[^.;]{0,60}(?:tempo|prazo|periodo|\bmes|cumprid)|correspondente a\w* (?:tempo|prazo|periodo|meses)[^.;]{0,20}(?:rest|falt)|\b1\/\d+ por mes/;
 const NOT_PROPORTIONAL =
-  /sem (?:qualquer )?(?:reducao|desconto|proporc)|nao (?:sera |ha |havera |se aplica )?[^.;]{0,20}proporcion|independente\w* d[oea]s? (?:tempo|prazo|periodo|mes)|qualquer que seja|\bintegral|por inteiro/;
+  /sem (?:qualquer )?(?:reducao|desconto|proporc)|nao (?:sera |ha |havera |se aplica )?[^.;]{0,20}proporcion|(?:nao|sem) (?:se |sera |havera )?(?:qualquer )?(?:reduz|diminu|abat|descont)|independente\w* d[oea]s? (?:tempo|prazo|periodo|mes)|qualquer que seja|\bintegral|por inteiro/;
 const EXEMPTION =
   /isent|(?:sem|livre de) (?:o pagamento d[ea] )?(?:qualquer )?multa|dispensad|nao (?:havera|sera devida|incidira|pagara)/;
 const AFTER_MONTHS = /(?:apos|depois|decorrid|cumprid|completad|a partir)[^.;]{0,40}\bmes/;
@@ -66,6 +66,11 @@ export function readEarlyExit(sentences: Sentence[], index: number): Candidate<P
   const { value } = readPenalty(at);
   const settled = window.find(({ folded }) => NOT_PROPORTIONAL.test(folded) || PROPORTIONAL.test(folded));
   const proportional = settled !== undefined && !NOT_PROPORTIONAL.test(settled.folded);
+  // "3 aluguéis no primeiro ano, 2 no segundo": o site não calcula degraus.
+  const amounts = window.flatMap(({ folded }) =>
+    [...folded.matchAll(new RegExp(RENTS, "g"))].map((match) => quantity(match[1])),
+  );
+  const hasSteps = new Set(amounts).size > 1;
   // A multa que some depois de alguns meses não cabe na conta do site.
   const clause = topNumber(first);
   const hasExemption = sentences.some(
@@ -77,7 +82,7 @@ export function readEarlyExit(sentences: Sentence[], index: number): Candidate<P
   );
   return [
     {
-      value: value === null || hasExemption ? null : { ...value, proportional },
+      value: value === null || hasExemption || hasSteps ? null : { ...value, proportional },
       score:
         (priced ? 2 : 0) +
         Number(EXIT.test(first.folded)) +

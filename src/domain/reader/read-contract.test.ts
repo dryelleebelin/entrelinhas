@@ -678,3 +678,101 @@ test("um texto enorme só com números por extenso não trava a página", () => 
   readContract("vinte e trinta e ".repeat(5000));
   expect(performance.now() - start).toBeLessThan(1500);
 });
+
+describe("regras que pedem cuidado", () => {
+  test("multa em degraus não vira uma multa única", () => {
+    const rules = read(
+      "7. Se o locatário sair antes do prazo, pagará multa de: 3 (três) aluguéis, nos primeiros 12 meses; 2 (dois) aluguéis, do 13º ao 24º mês; e 1 (um) aluguel depois disso.",
+    );
+    expect(rules.earlyExit).toMatchObject({ value: null, number: "7" });
+  });
+
+  test.each([
+    "valor que não será reduzido em função dos meses já cumpridos",
+    "sem abatimento pelo tempo cumprido",
+    "não se descontando os meses já cumpridos",
+  ])("multa cheia: %s", (ending) => {
+    expect(
+      read(`7. Quem sair antes do prazo pagará multa de dois aluguéis, ${ending}.`).earlyExit.value,
+    ).toEqual({
+      kind: "rents",
+      rents: 2,
+      proportional: false,
+    });
+  });
+
+  test("contrato que cobra só juros", () => {
+    const rules = read(
+      "6. O aluguel pago depois do dia combinado terá juros de 1% ao mês. Não será cobrada multa por atraso.",
+    );
+    expect(rules.late.value).toEqual({ finePercent: 0, monthlyInterestPercent: 1 });
+  });
+
+  test("o primeiro pagamento, de poucos dias, não é o aluguel", () => {
+    const rules = read(
+      "3. Aluguel. O aluguel é de R$ 4.100,00 mensais, pago até o dia 1º de cada mês. O primeiro pagamento, proporcional aos dias de outubro, será de R$ 2.910,00.",
+    );
+    expect(rules.rentCents.value).toBe(410_000);
+  });
+
+  test("aviso na frase seguinte à da saída", () => {
+    const rules = read(
+      "Se ele for embora antes de completar o ano, paga multa de R$ 1.500,00. E tem que me avisar 30 dias antes.",
+    );
+    expect(rules.noticeDays.value).toBe(30);
+  });
+
+  test("numeração só com algarismos romanos", () => {
+    const rules = read(
+      "IV - DO PRAZO. O contrato é firmado pelo período de 24 meses.",
+      "VI - DO REAJUSTE. A cada período de um ano, o valor será atualizado pelo IPCA acumulado.",
+    );
+    expect(rules.termMonths).toMatchObject({ value: 24, number: "4" });
+    expect(rules.adjustment).toMatchObject({ value: { index: "IPCA", everyMonths: 12 }, number: "6" });
+  });
+
+  test("incisos romanos continuam na cláusula numerada", () => {
+    const rules = read(
+      "Cláusula 5ª. São deveres do locatário:",
+      "II - pagar o aluguel de R$ 900,00 por mês, até o dia 5.",
+    );
+    expect(rules.rentCents).toMatchObject({ value: 90_000, number: "5" });
+  });
+
+  test.each([
+    ["O aluguel deverá ser quitado no dia 30 de cada mês e, em fevereiro, no último dia.", 30],
+    ["Os aluguéis vencem-se todo dia 05 (cinco).", 5],
+    ["O aluguel será pago até o décimo dia de cada mês.", 10],
+    ["O aluguel vence no dia 15 (quinze) do mês subsequente ao vencido.", 15],
+  ])("vencimento: %s", (line, day) => {
+    expect(read(`3. ${line}`).dueDay.value).toBe(day);
+  });
+
+  test.each([
+    [
+      "Pagará multa rescisória equivalente a 3 (três) vezes o valor do aluguel, reduzida proporcionalmente, o locatário que sair antes do prazo.",
+      3,
+      true,
+    ],
+    [
+      "Ocorrendo a rescisão antecipada por iniciativa do inquilino, será devida multa igual a 2 aluguéis, paga integralmente.",
+      2,
+      false,
+    ],
+    [
+      "Fica estipulada a multa de 3 aluguéis para o locatário que devolver o imóvel antes do prazo, cobrada proporcionalmente ao período restante.",
+      3,
+      true,
+    ],
+  ])("saída: %s", (line, rents, proportional) => {
+    expect(read(`8. ${line}`).earlyExit.value).toEqual({ kind: "rents", rents, proportional });
+  });
+});
+
+test("serviço embutido no aluguel não é o aluguel", () => {
+  const rules = read(
+    "3. O aluguel é de R$ 4.100,00 mensais.",
+    "6. A limpeza do jardim, ao custo de R$ 180,00 por mês, já está embutida no aluguel.",
+  );
+  expect(rules.rentCents.value).toBe(410_000);
+});
