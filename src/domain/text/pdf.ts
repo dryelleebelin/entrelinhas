@@ -10,6 +10,12 @@ export const isHeading = (line: string) => /\p{L}/u.test(line) && line === line.
 export const startsParagraph = (line: string) =>
   startsClause(line) || /^(?:par[áa]grafo\b|§|[a-z]\)\s)/i.test(line);
 
+/** A linha acaba em vírgula ou em palavra que pede continuação, como "de" ou "pelo". */
+export const endsMidSentence = (line: string) =>
+  /(?:,|\s(?:[aoe]|[ao]s|[àa]o?s?|d[aoe]s?|n[ao]s?|em|por|pel[ao]s?|com|para|que|at[ée]|ou|sob|sobre))$/i.test(
+    line,
+  );
+
 /** O PDF quebra a linha na margem. Aqui cada cláusula ou parágrafo volta a ocupar uma linha só. */
 export function tidyExtractedText(text: string): string {
   const paragraphs: string[] = [];
@@ -25,9 +31,8 @@ export function tidyExtractedText(text: string): string {
     if (
       previous === undefined ||
       breakBefore ||
-      isHeading(previous) ||
-      isHeading(line) ||
-      startsParagraph(line)
+      startsParagraph(line) ||
+      (!endsMidSentence(previous) && (isHeading(previous) || isHeading(line)))
     ) {
       paragraphs.push(line);
     } else {

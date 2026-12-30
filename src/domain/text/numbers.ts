@@ -69,7 +69,7 @@ const inDigits = "(?<![\\d.,/])\\d(?:[\\d.]*\\d)?(?:,\\d+)?";
 export const NUMBER = `(?:${inDigits}|${inWords})(?:\\s*\\([^)]*\\))?`;
 export const PERCENT = `(${NUMBER})\\s*(?:%|por cento)(\\s*\\([^)]*\\))?`;
 export const MONEY = `(?:r\\$\\s*(${NUMBER})|(${NUMBER})\\s+reais)`;
-export const DATE = `(?:(?:\\d{1,2}\\s*[ºo°]?|primeiro)\\s+de\\s+(?:${MONTHS.join("|")})\\s+de\\s+\\d{4}|\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{4})`;
+export const DATE = `(?:(?:\\d{1,2}\\s*[ºo°]?|primeiro)\\s+de\\s+(?:${MONTHS.join("|")})\\s+de\\s+\\d{4}|(?<![\\d./-])\\d{1,2}[/.-]\\d{1,2}[/.-](?:\\d{4}|\\d{2})(?!\\d))`;
 export const MONTH_NAME = `(?:${MONTHS.join("|")})`;
 
 /** Minúsculas sem acento, com o mesmo tamanho do original: as posições continuam valendo. */
@@ -127,12 +127,14 @@ export function parseQuantity(text: string): number | null {
 /** Data de um texto já passado por `fold`, no formato AAAA-MM-DD. */
 export function parseDate(text: string): string | null {
   const written = /^(\d{1,2}|primeiro)\s*[ºo°]?\s+de\s+([a-z]+)\s+de\s+(\d{4})$/.exec(text);
-  const numeric = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(text);
+  const numeric = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})$/.exec(text);
   const [, day, month, year] = written ?? numeric ?? [];
   if (day === undefined || month === undefined || year === undefined) return null;
   const monthNumber = written ? MONTHS.indexOf(month) + 1 : Number(month);
   const dayNumber = day === "primeiro" ? 1 : Number(day);
-  const date = `${year}-${String(monthNumber).padStart(2, "0")}-${String(dayNumber).padStart(2, "0")}`;
+  // "10/02/27" é 2027: contrato de aluguel não vem do século passado.
+  const fullYear = year.length === 2 ? `20${year}` : year;
+  const date = `${fullYear}-${String(monthNumber).padStart(2, "0")}-${String(dayNumber).padStart(2, "0")}`;
   return isIsoDate(date) ? date : null;
 }
 

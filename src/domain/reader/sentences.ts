@@ -9,6 +9,8 @@ export type Sentence = {
   end: number;
   /** Número da cláusula em que a frase está: "5", "3.1" ou `null`. */
   number: string | null;
+  /** Título da cláusula ou da seção, em minúsculas e sem acento, ou vazio. */
+  heading: string;
 };
 
 const ORDINALS: Record<string, number> = {
@@ -62,16 +64,71 @@ function splitText(text: string): { start: number; end: number }[] {
   return ranges;
 }
 
+const MAX_HEADING_WORDS = 7;
+const countWords = (text: string) => text.split(/\s+/).length;
+const cleanHeading = (text: string) =>
+  fold(text)
+    .replace(/[^a-z]+/g, " ")
+    .trim();
+
+/** "DO PRAZO" ou "2. Prazo", sozinhos na linha. */
+function isHeadingLine(text: string, hasLabel: boolean): boolean {
+  if (/\d/.test(text) || countWords(text) > MAX_HEADING_WORDS || !/\p{L}/u.test(text)) return false;
+  return text === text.toLocaleUpperCase("pt-BR") || (hasLabel && !/[.;:!?]$/.test(text));
+}
+
+/** Título no começo do texto: "Da duração. O contrato…", "DO ALUGUEL: O valor…" ou "Atraso - multa…". */
+function inlineHeading(text: string, hasLabel: boolean): { heading: string; length: number } | null {
+  const match = /^([\p{L}\s,/]{3,60}?)(\.\s+|\s*:\s+|\s+[–—-]\s+)(?=\S)/u.exec(text);
+  const title = match?.[1];
+  if (!match || title === undefined || countWords(title) > MAX_HEADING_WORDS) return null;
+  const isNamed = /^d[aoe]s?\s/i.test(title);
+  const isSentence = /^(?:[ao]s?|em|n[ao]s?|se|para|ficam?|par[áa]grafo|quem)\s/i.test(title);
+  const isPeriod = match[2]?.startsWith(".") === true;
+  if (isPeriod ? !isNamed : isSentence || !(isNamed || hasLabel)) return null;
+  // Em "Aluguel mensal: R$ 900,00" o título faz parte da regra, então continua no trecho.
+  const staysInExcerpt = match[2]?.includes(":") === true && !isNamed;
+  return { heading: cleanHeading(title), length: staysInExcerpt ? 0 : match[0].length };
+}
+
+const LONE_LABEL = /^cl[áa]usula\s+[\p{L}\d]+(?:\s+\p{L}+)?[ªº]?\s*[.:–—-]?$/iu;
+
 export function splitSentences(contract: string): Sentence[] {
   let number: string | null = null;
-  return splitParagraphs(contract).flatMap((paragraph) => {
+  let sectionHeading = "";
+  let clauseHeading = "";
+
+  return splitParagraphs(contract).flatMap(({ label, text, start: offset }) => {
+    if (label === null && LONE_LABEL.test(text)) {
+      number = clauseNumber(text);
+      clauseHeading = "";
+      return [];
+    }
     // Um parágrafo sem número continua a cláusula anterior.
-    if (paragraph.label !== null) number = clauseNumber(paragraph.label);
-    return splitText(paragraph.text).map(({ start, end }) => ({
-      folded: fold(paragraph.text.slice(start, end)),
-      start: paragraph.start + start,
-      end: paragraph.start + end,
+    if (label !== null) {
+      const next = clauseNumber(label);
+      if (next?.split(".")[0] !== number?.split(".")[0]) clauseHeading = "";
+      number = next;
+    }
+    if (isHeadingLine(text, label !== null)) {
+      if (label === null) sectionHeading = cleanHeading(text);
+      else clauseHeading = cleanHeading(text);
+      if (label === null) clauseHeading = "";
+      return [];
+    }
+
+    const inline = inlineHeading(text, label !== null);
+    const isWholeClause = label !== null && !number?.includes(".");
+    if (inline && isWholeClause) clauseHeading = inline.heading;
+    const headings = [clauseHeading || sectionHeading, inline?.heading ?? ""];
+    const heading = [...new Set(headings)].filter((title) => title !== "").join(" ");
+    const skipped = inline?.length ?? 0;
+    return splitText(text.slice(skipped)).map(({ start, end }) => ({
+      folded: fold(text.slice(skipped + start, skipped + end)),
+      start: offset + skipped + start,
+      end: offset + skipped + end,
       number,
+      heading,
     }));
   });
 }

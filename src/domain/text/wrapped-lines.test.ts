@@ -32,3 +32,7 @@ test("mantém títulos, cláusulas, itens e parágrafos separados", () => {
 test("linha em branco separa, e quebra de linha do Windows não atrapalha", () => {
   expect(joinWrappedLines("O prazo é\r\n\r\nde 30 meses")).toBe("O prazo é\nde 30 meses");
 });
+
+test("uma sigla no começo da linha não vira título quando a frase ficou aberta", () => {
+  expect(joinWrappedLines("3. Será reajustado pelo\nIGP-M/FGV.")).toBe("3. Será reajustado pelo IGP-M/FGV.");
+});

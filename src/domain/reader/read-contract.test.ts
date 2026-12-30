@@ -298,3 +298,163 @@ test("correção de débito em atraso não é reajuste do aluguel", () => {
   const rules = read("4. O débito será corrigido pelo IGP-M a cada 12 meses.");
   expect(rules.adjustment).toEqual(absent);
 });
+
+describe("redações que o título da cláusula explica", () => {
+  test("contrato em tópicos, só com os dados", () => {
+    const rules = read(
+      "2. PRAZO",
+      "2.1. 24 meses, de 15/04/2026 a 14/04/2028.",
+      "3. ALUGUEL",
+      "3.1. R$ 1.275,50 mensais.",
+      "3.2. Vencimento: todo dia 15, por boleto.",
+      "3.3. Pagamento até o dia 10 tem desconto de 4%.",
+      "5. ATRASO",
+      "5.1. Multa de 2% sobre o valor vencido.",
+      "5.2. Juros de 1% ao mês, calculados por dia.",
+      "8. SAÍDA",
+      "8.1. Antes do prazo, multa de 2 aluguéis.",
+      "8.2. Aviso com 60 dias de antecedência.",
+    );
+    expect(
+      Object.fromEntries(Object.entries(rules).map(([key, { value, number }]) => [key, [value, number]])),
+    ).toEqual({
+      termMonths: [24, "2.1"],
+      startDate: ["2026-04-15", "2.1"],
+      rentCents: [127_550, "3.1"],
+      dueDay: [15, "3.2"],
+      adjustment: [null, null],
+      late: [{ finePercent: 2, monthlyInterestPercent: 1 }, "5.1"],
+      earlyExit: [{ kind: "rents", rents: 2, proportional: false }, "8.1"],
+      noticeDays: [60, "8.2"],
+    });
+  });
+
+  test("o título não entra no trecho aceso", () => {
+    const text =
+      "CLÁUSULA OITAVA – DA RESCISÃO ANTECIPADA\nQuem restituir o imóvel antes do prazo pagará multa de 03 (três) aluguéis.";
+    expect(readContract(text).earlyExit).toEqual({
+      value: { kind: "rents", rents: 3, proportional: false },
+      excerpt: "Quem restituir o imóvel antes do prazo pagará multa de 03 (três) aluguéis.",
+      number: "8",
+    });
+  });
+});
+
+describe("mais formas de dizer cada regra", () => {
+  test.each([
+    ["A locação é feita por 36 (trinta e seis) meses, com início em 01/06/2026.", 36],
+    ["O imóvel é alugado pelo período de dois anos e seis meses.", 30],
+    ["A locação durará 36 meses, tendo início em 01/10/2026.", 36],
+    ["O prazo do aluguel é de 12 (doze) meses.", 12],
+    ["Fica ajustada a locação pelo prazo certo e improrrogável de 30 meses.", 30],
+  ])("prazo: %s", (line, months) => {
+    expect(read(`1. ${line}`).termMonths.value).toBe(months);
+  });
+
+  test.each([
+    ["O contrato terá duração de 3 anos, a contar de 1º de julho de 2026.", "2026-07-01"],
+    ["O prazo da locação é de 30 meses, contados de 5 de maio de 2026.", "2026-05-05"],
+    ["A locação começa no dia 10/02/27 e dura um ano.", "2027-02-10"],
+  ])("início: %s", (line, date) => {
+    expect(read(`1. ${line}`).startDate.value).toBe(date);
+  });
+
+  test.each([
+    ["Pela locação, a LOCATÁRIA pagará R$ 3.100,00 por mês, com vencimento no dia 8.", 310_000, 8],
+    [
+      "O LOCATÁRIO pagará à LOCADORA a quantia mensal de R$ 2.780,00, até o dia 5 do mês seguinte.",
+      278_000,
+      5,
+    ],
+    ["O aluguel mensal é de R$ 800,00 e deve ser pago até o quinto dia de cada mês.", 80_000, 5],
+  ])("aluguel e vencimento: %s", (line, cents, day) => {
+    const rules = read(`3. ${line} Quitando até o dia 3, abate R$ 100,00.`);
+    expect([rules.rentCents.value, rules.dueDay.value]).toEqual([cents, day]);
+  });
+
+  test.each([
+    ["Incidirá multa de 2% e juros de 12% ao ano sobre o aluguel em atraso.", 2, 1],
+    ["Em caso de atraso, o locatário pagará 10% de multa e 1% de juros ao mês.", 10, 1],
+  ])("atraso: %s", (line, finePercent, monthlyInterestPercent) => {
+    expect(read(`4. ${line}`).late.value).toEqual({ finePercent, monthlyInterestPercent });
+  });
+
+  test.each([
+    [
+      "Se o locatário entregar as chaves antes do fim do prazo, pagará o equivalente a três meses de aluguel como multa.",
+      3,
+      false,
+    ],
+    [
+      "Se devolverem o imóvel durante o prazo, pagarão multa de 3 aluguéis, calculada de forma proporcional aos meses que faltarem.",
+      3,
+      true,
+    ],
+    ["Na devolução antecipada, multa de 3 aluguéis, reduzida conforme o tempo já cumprido.", 3, true],
+    [
+      "Rescindindo antes do prazo, o inquilino pagará multa de três aluguéis, independentemente de notificação, proporcional ao tempo restante.",
+      3,
+      true,
+    ],
+    ["Na devolução antecipada, a multa será de 3 aluguéis, devida por inteiro.", 3, false],
+  ])("saída: %s", (line, rents, proportional) => {
+    expect(read(`5. ${line}`).earlyExit.value).toEqual({ kind: "rents", rents, proportional });
+  });
+
+  test.each([
+    [
+      "Para deixar o imóvel, a LOCATÁRIA avisará o LOCADOR com pelo menos 30 (trinta) dias de antecedência.",
+      30,
+    ],
+    [
+      "Para exercer o direito da cláusula anterior, a LOCATÁRIA notificará o LOCADOR com antecedência mínima de 45 dias.",
+      45,
+    ],
+    ["A LOCATÁRIA deverá dar aviso prévio escrito de 30 (trinta) dias.", 30],
+  ])("aviso: %s", (line, days) => {
+    expect(read(`6. ${line}`).noticeDays.value).toBe(days);
+  });
+
+  test("aviso do locador, de defeito ou de renovação não é aviso de saída", () => {
+    const rules = read(
+      "1. Se não quiser renovar, o LOCADOR avisará o LOCATÁRIO 60 dias antes do fim do prazo.",
+      "2. O LOCATÁRIO comunicará defeitos ao LOCADOR em até 5 dias.",
+      "3. O boleto será enviado ao locatário com 5 dias de antecedência.",
+    );
+    expect(rules.noticeDays).toEqual(absent);
+  });
+
+  test("dispensa de multa em outra cláusula não derruba a multa de saída", () => {
+    const rules = read(
+      "5. Na devolução antecipada, o locatário pagará multa de três aluguéis.",
+      "9. Decorridos 6 meses, a troca do fiador não gera multa e fica dispensada de aditivo.",
+    );
+    expect(rules.earlyExit.value).toMatchObject({ rents: 3 });
+  });
+});
+
+describe("frases que confundiam o leitor", () => {
+  test("o intervalo do reajuste não é o prazo do contrato", () => {
+    const rules = read(
+      "7. A locação é feita por 36 meses.",
+      "10. A cada período de 12 (doze) meses de vigência, o aluguel será corrigido pelo IPCA.",
+    );
+    expect(rules.termMonths).toMatchObject({ value: 36, number: "7" });
+  });
+
+  test("o dia do abono por pontualidade não é o vencimento", () => {
+    const rules = read(
+      "2. O aluguel mensal é de R$ 900,00, a pagar até o dia 07 (sete) de cada mês.",
+      "Parágrafo Primeiro – Será concedido abono de 5% sobre o aluguel quitado até o dia 02 (dois) de cada mês.",
+    );
+    expect(rules.dueDay.value).toBe(7);
+  });
+
+  test("reajuste explicado só pelo título", () => {
+    const rules = read("4. REAJUSTE", "4.1. A cada 12 meses, pela variação do IPCA/IBGE no período.");
+    expect(rules.adjustment).toMatchObject({
+      value: { index: "IPCA", everyMonths: 12, capPercent: null },
+      number: "4.1",
+    });
+  });
+});

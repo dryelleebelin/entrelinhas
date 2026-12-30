@@ -13,7 +13,7 @@ export type Segment = { text: string; keys: string[] };
 
 /** O segundo termo cobre "Cláusula Décima Segunda". */
 const NUMBERED =
-  /^(cl[áa]usula\s+[\p{L}\d]+(?:\s+(?:primeira|segunda|terceira|quarta|quinta|sexta|s[ée]tima|oitava|nona))?(?:\s*[.:–—-])?|\d+(?:[.)]|(?:\.\d+)+[.)]?))\s+/iu;
+  /^(cl[áa]usula\s+[\p{L}\d]+(?:\s+(?:primeira|segunda|terceira|quarta|quinta|sexta|s[ée]tima|oitava|nona))?(?:\s*[.:–—-])?|\d+[ªº]?(?:[.)]|(?:\.\d+)+[.)]?))\s+/iu;
 
 export function startsClause(line: string): boolean {
   return NUMBERED.test(line);
