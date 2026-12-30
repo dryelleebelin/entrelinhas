@@ -1,8 +1,8 @@
 # Entrelinhas
 
-Simulador de contrato de aluguel: a IA localiza as cláusulas, código puro faz as contas e a pessoa confere cada regra com o texto.
+Simulador de contrato de aluguel: um leitor em código localiza as cláusulas, código puro faz as contas e a pessoa confere cada regra com o texto.
 
-**Ao começar uma sessão nova, ou depois de resumir a conversa, leia `docs/especificacao.md` e `docs/progresso.md` antes de qualquer outra coisa.** A especificação está aprovada: não reabra as decisões dela.
+**Ao começar uma sessão nova, ou depois de resumir a conversa, leia `docs/especificacao.md` e `docs/progresso.md` antes de qualquer outra coisa.** A especificação está aprovada: não reabra as decisões dela. A leitura por IA foi trocada por um leitor em código; o código da IA fica desligado.
 
 ## Comandos
 
