@@ -258,3 +258,43 @@ test("todo valor lido passa na conferência do trecho", () => {
     dueDay: "proven",
   });
 });
+
+describe("na dúvida, aponta a cláusula e não escolhe um valor", () => {
+  test.each([
+    ["rentCents", "O aluguel mensal é de R$ 1.500,00 (dois mil reais)."],
+    ["dueDay", "O aluguel mensal vence no dia 45 de cada mês."],
+    ["late", "O atraso gera multa contratual e juros de 1% ao mês."],
+    ["earlyExit", "Na devolução antecipada, o locatário pagará multa de 3 (dois) aluguéis."],
+    ["earlyExit", "Na devolução antecipada, o locatário pagará multa de R$ 5.000,00 (seis mil reais)."],
+    ["noticeDays", "O locatário comunicará a saída com 2 meses de antecedência."],
+  ] as const)("%s: %s", (rule, line) => {
+    expect(read(`7. ${line}`)[rule]).toEqual({ value: null, excerpt: line, number: "7" });
+  });
+});
+
+describe("outras formas de dizer o mesmo", () => {
+  test("juros sem multa, e juros mensais", () => {
+    expect(read("4. O pagamento em atraso terá juros mensais de 1%.").late.value).toEqual({
+      finePercent: 0,
+      monthlyInterestPercent: 1,
+    });
+  });
+
+  test("vencimento no dia primeiro", () => {
+    expect(read("2. O aluguel vence no dia primeiro de cada mês.").dueDay.value).toBe(1);
+  });
+
+  test("multa por sair em reais por extenso", () => {
+    const rules = read("5. Na devolução antecipada, o locatário pagará multa de cinco mil reais.");
+    expect(rules.earlyExit.value).toEqual({ kind: "fixed", amountCents: 500_000, proportional: false });
+  });
+});
+
+test("prazo de outra coisa não é prazo do contrato", () => {
+  expect(read("1. A pintura tem prazo de 6 meses para terminar.").termMonths).toEqual(absent);
+});
+
+test("correção de débito em atraso não é reajuste do aluguel", () => {
+  const rules = read("4. O débito será corrigido pelo IGP-M a cada 12 meses.");
+  expect(rules.adjustment).toEqual(absent);
+});

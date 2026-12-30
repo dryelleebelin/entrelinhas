@@ -1,5 +1,5 @@
 import { isIsoDate } from "./dates";
-import type { LeaseRules, RuleKey } from "./types";
+import type { LeaseRules, RuleKey, RuleValues } from "./types";
 
 export type Blocked = {
   ok: false;
@@ -17,8 +17,6 @@ export type Explained = {
 };
 
 export type Simulation<T> = (Explained & T) | Blocked;
-
-type RuleValues = { [Key in RuleKey]: NonNullable<LeaseRules[Key]["value"]> };
 
 const isWholeAbove = (value: number, minimum: number) => Number.isSafeInteger(value) && value >= minimum;
 const isAmount = (value: number) => Number.isFinite(value) && value >= 0;

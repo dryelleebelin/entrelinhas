@@ -22,3 +22,18 @@ export type LeaseRules = {
 };
 
 export type RuleKey = keyof LeaseRules;
+
+/** Tipo do valor de cada regra, sem o `null` de "não consta". */
+export type RuleValues = { [Key in RuleKey]: NonNullable<LeaseRules[Key]["value"]> };
+
+/** Na ordem em que a pessoa confere. */
+export const RULE_KEYS: readonly RuleKey[] = [
+  "termMonths",
+  "startDate",
+  "rentCents",
+  "dueDay",
+  "adjustment",
+  "late",
+  "earlyExit",
+  "noticeDays",
+];
