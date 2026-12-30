@@ -42,6 +42,16 @@ test("a régua funciona só com o teclado e muda os valores na hora", async ({ p
   await expect(page.getByText("1 mês que falta")).toBeVisible();
 });
 
+test("o resultado é anunciado ao leitor de tela depois da mudança", async ({ page }) => {
+  const status = page.getByRole("status");
+  await expect(status).toBeEmpty();
+  await page.getByRole("slider").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(status).toHaveText(
+    "Sair no fim de dezembro de 2026 custa R$ 4.800,00. O que o contrato cobra: R$ 7.200,00.",
+  );
+});
+
 test("a conferência vale para a regra e continua ao trocar de pergunta", async ({ page }) => {
   await question(page, "Conferi esta regra com o texto").click();
   await expect(question(page, "Regra conferida por você")).toBeVisible();

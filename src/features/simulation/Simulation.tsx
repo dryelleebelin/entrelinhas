@@ -5,6 +5,7 @@ import type { RuleKey } from "@/domain/lease/types";
 import { findExcerpt } from "@/domain/text/excerpts";
 import { splitParagraphs, type KeyedRange } from "@/domain/text/paragraphs";
 import { clauseId, ContractSheet, firstLitClause, type SheetNote } from "@/features/sheet/ContractSheet";
+import { Announcer } from "./Announcer";
 import type { SimulationContract } from "./contract";
 import {
   describeQuestion,
@@ -60,6 +61,9 @@ export function Simulation({ contract }: { contract: SimulationContract }) {
     });
   }
 
+  const summary = view.ok
+    ? `${view.headline} ${view.amounts[0].label}: ${view.amounts[0].value}.`
+    : `${view.headline} ${view.explanation}`;
   const isConfirmed = view.ok && view.usedRules.every((rule) => confirmed.has(rule));
 
   return (
@@ -74,6 +78,7 @@ export function Simulation({ contract }: { contract: SimulationContract }) {
         </div>
 
         <h1 className={styles.headline}>{view.headline}</h1>
+        <Announcer message={summary} />
 
         {view.ok ? (
           <>
