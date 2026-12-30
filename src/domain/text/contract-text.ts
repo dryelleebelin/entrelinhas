@@ -1,4 +1,4 @@
-export const MIN_CONTRACT_CHARACTERS = 200;
+const MIN_CONTRACT_CHARACTERS = 200;
 export const MAX_CONTRACT_CHARACTERS = 60_000;
 
 export type ContractTextProblem = "empty" | "too-short" | "too-long" | "not-a-lease";
