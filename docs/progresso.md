@@ -117,11 +117,11 @@ Branch: `test/avaliacao-da-leitura`
 
 Branch: `feat/link-privado`
 
-- [ ] `feat: guarda análise com validade e exclusão`
-- [ ] `docs: explica privacidade e limites`
-- [ ] Portão: tipos, lint, testes e build sem erro
-- [ ] Comparação visual com `referencia/`
-- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+- [x] `feat: guarda análise com validade e exclusão`
+- [x] `docs: explica privacidade e limites`
+- [x] Portão: tipos, lint, testes e build sem erro
+- [x] Comparação visual com `referencia/`
+- [x] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
 
 ### 10. Refinamento
 
@@ -153,7 +153,7 @@ Branch: `docs/publicacao`
 - [ ] Repositório vazio no GitHub
 - [ ] Banco na Neon
 - [ ] Projeto na Vercel
-- [ ] Chave da Claude API de um projeto separado, com limite de gasto
+- [x] Chave da Claude API: não é mais necessária, porque a leitura é por código
 - [x] Avaliação paga: cancelada, porque o projeto não tem custo
 - [ ] Teste no celular
 
@@ -211,3 +211,4 @@ Branch: `docs/publicacao`
 - 30/12/2026: leitor por padrões de texto no lugar da IA. Portão sem erro e 109 testes de navegador nos cinco perfis. O total caiu de 134 porque saíram as telas de envio à IA. O leitor ainda não foi medido com contratos que ele não conhece: isso é a etapa 8.
 - 30/12/2026: conferência das regras pronta, com 144 testes de navegador nos cinco perfis. Os testes acharam um defeito real: o texto colado antes de a página carregar se perdia. Corrigido, com teste.
 - 30/12/2026: avaliação pronta e gratuita. Na medição final, em 10 contratos nunca vistos, o leitor acertou 71 de 80 campos (88,8%), com 3 erros sem aviso, 2 em dinheiro: a meta de 95% não foi atingida. Os erros foram corrigidos com teste, mas a versão corrigida não tem medida em contratos inéditos. As cinco rodadas estão em `evals/README.md`.
+- 30/12/2026: link privado e página de privacidade prontos, com 184 testes de navegador nos cinco perfis, agora com um Postgres em memória. O link guarda só o texto mascarado e o hash do endereço. O endereço aparece no registro de acesso da hospedagem, e a página de privacidade diz isso. Vercel (Hobby) e Neon (Free) conferidas: gratuitas, e pausam no limite em vez de cobrar. A Neon não pede cartão; a página da Vercel não informa.
