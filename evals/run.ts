@@ -50,8 +50,10 @@ for (const set of chosen.length > 0 ? chosen : SETS) {
   console.log(`Cláusula apontada certa: ${percent(total.rightClause, total.located)} dos valores certos`);
 
   if (showDetails) {
-    for (const { contract, rule, outcome, read, expected } of results.filter((r) => r.outcome !== "right")) {
-      console.log(`\n[${MARKS[outcome]}] ${contract} / ${rule}`);
+    for (const { contract, rule, outcome, read, expected } of results.filter(
+      (r) => r.outcome !== "right" || r.sameClause === false,
+    )) {
+      console.log(`\n[${outcome === "right" ? "cláusula" : MARKS[outcome]}] ${contract} / ${rule}`);
       console.log(`  esperado: ${JSON.stringify(expected)}`);
       console.log(`  lido:     ${JSON.stringify(read.value)} (${read.number}) ${read.excerpt ?? ""}`);
     }

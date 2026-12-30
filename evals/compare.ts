@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import type { Clause, RuleKey } from "../src/domain/lease/types";
 
 export type Expected = { value: unknown; clause: string | null; why?: string };
+// `why` diz por que não há valor: "absent" se a regra não existe, ou o motivo de não caber na conta.
 /** `left`: o leitor não deu valor e a pessoa preenche. `wrong`: deu um valor errado, sem avisar. */
 export type Outcome = "right" | "left" | "wrong";
 export type Comparison = { outcome: Outcome; isMoney: boolean; sameClause: boolean | null };
@@ -23,7 +24,7 @@ export function compareRule(rule: RuleKey, read: Clause<unknown>, expected: Expe
     return { outcome: isRight ? "right" : "wrong", isMoney, sameClause };
   }
   // Sem valor dos dois lados, ainda importa se a cláusula existe: "não consta" seria mentira.
-  const sameAbsence = (read.excerpt === null) === (expected.why === undefined);
+  const sameAbsence = (read.excerpt === null) === (expected.why === undefined || expected.why === "absent");
   return {
     outcome: expected.value === null && sameAbsence ? "right" : "left",
     isMoney,
