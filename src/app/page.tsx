@@ -1,9 +1,12 @@
-import styles from "./page.module.css";
+import { sampleContract } from "@/features/simulation/sample-contract";
+import { Simulation } from "@/features/simulation/Simulation";
+import { SiteHeader } from "@/features/site/SiteHeader";
 
 export default function HomePage() {
   return (
-    <main className={styles.page}>
-      <h1 className={styles.title}>Teste o contrato antes de assinar.</h1>
-    </main>
+    <>
+      <SiteHeader contractLabel={sampleContract.label} />
+      <Simulation contract={sampleContract} />
+    </>
   );
 }

@@ -1,0 +1,179 @@
+import { simulateAdjustment } from "@/domain/lease/adjustment";
+import { exitDate } from "@/domain/lease/dates";
+import { simulateExit } from "@/domain/lease/exit";
+import { simulateLate } from "@/domain/lease/late";
+import { formatCents } from "@/domain/lease/money";
+import { isUsable, type Blocked } from "@/domain/lease/simulation";
+import { countOf, formatDay, formatMonth, formatPercent, listClauses } from "@/domain/lease/text";
+import type { LeaseRules, RuleKey } from "@/domain/lease/types";
+
+export type Amount = { label: string; value: string };
+
+export type AnswerView = {
+  ok: true;
+  headline: string;
+  /** Onde a régua está, em palavras. */
+  position: string;
+  amounts: [Amount, Amount];
+  suggestion: string;
+  source: string;
+  formula: string;
+  formulaNote: string | null;
+  /** Regras que entram na conta: são elas que a pessoa confere. */
+  usedRules: RuleKey[];
+  /** Regras acesas no contrato, incluindo as que só dão contexto. */
+  litRules: RuleKey[];
+};
+
+export type BlockedView = { ok: false; headline: string; explanation: string; fields: RuleKey[] };
+export type QuestionView = AnswerView | BlockedView;
+
+const RULE_NAMES: Record<RuleKey, string> = {
+  termMonths: "o prazo do contrato",
+  startDate: "a data de início",
+  rentCents: "o valor do aluguel",
+  dueDay: "o dia do vencimento",
+  adjustment: "a regra de reajuste",
+  late: "a multa e os juros por atraso",
+  earlyExit: "a multa por sair antes",
+  noticeDays: "o prazo de aviso",
+};
+
+const list = new Intl.ListFormat("pt-BR", { type: "conjunction" });
+
+type BlockedTexts = { mainRule: RuleKey; absent: string; incomplete: string };
+
+function describeBlocked({ reason, fields }: Blocked, texts: BlockedTexts): BlockedView {
+  const onlyMainIsMissing = reason === "missing" && fields.length === 1 && fields[0] === texts.mainRule;
+  const names = list.format(fields.map((field) => RULE_NAMES[field]));
+  const problem = fields.length === 1 ? "este valor, que não permite" : "estes valores, que não permitem";
+  return {
+    ok: false,
+    headline: onlyMainIsMissing ? texts.absent : texts.incomplete,
+    explanation:
+      reason === "missing"
+        ? `Falta encontrar no contrato: ${names}.`
+        : `Confira ${problem} fazer a conta: ${names}.`,
+    fields,
+  };
+}
+
+function whenLeaving(rules: LeaseRules, months: number): string {
+  const start = rules.startDate.value;
+  if (start === null || !isUsable(rules, "startDate")) {
+    return `com ${countOf(months, "mês cumprido", "meses cumpridos")}`;
+  }
+  const date = exitDate(start, months);
+  return start.endsWith("-01") ? `no fim de ${formatMonth(date)}` : `em ${formatDay(date)}`;
+}
+
+/** Palavras do contrato que tornam a multa cheia, para a pessoa pedir a troca exata. */
+function fullPenaltyWording(rules: LeaseRules): string | null {
+  const wording = /(?:qualquer que seja|independentemente d[eoa])[^.,;]*/i.exec(
+    rules.earlyExit.excerpt ?? "",
+  );
+  return wording?.[0].trim() ?? null;
+}
+
+export function describeExit(rules: LeaseRules, months: number): QuestionView {
+  const result = simulateExit(rules, months);
+  if (!result.ok) {
+    return describeBlocked(result, {
+      mainRule: "earlyExit",
+      absent: "O contrato não diz quanto custa sair antes.",
+      incomplete: "Ainda não dá para calcular a saída.",
+    });
+  }
+
+  const wording = fullPenaltyWording(rules);
+  const request = wording
+    ? `peça para trocar “${wording}” por “proporcional ao tempo restante”`
+    : "peça que a multa seja “proporcional ao tempo restante”";
+  const difference = formatCents(result.contractCents - result.proportionalCents);
+
+  return {
+    ok: true,
+    headline: `Sair ${whenLeaving(rules, months)} custa ${formatCents(result.proportionalCents)}.`,
+    position: countOf(months, "mês cumprido", "meses cumpridos"),
+    amounts: [
+      { label: "O que o contrato cobra", value: formatCents(result.contractCents) },
+      { label: "O que a lei permite", value: formatCents(result.proportionalCents) },
+    ],
+    suggestion: result.alreadyProportional
+      ? "O contrato já calcula de forma proporcional."
+      : `Antes de assinar, ${request}. Neste cenário, são ${difference} de diferença.`,
+    source: `Regra lida ${listClauses(result.clauses)}:`,
+    formula: result.formula,
+    formulaNote: result.alreadyProportional
+      ? null
+      : "É a conta adotada por este site, porque o art. 4º não traz a fórmula.",
+    usedRules: result.usedRules,
+    litRules: [...result.usedRules, "noticeDays"],
+  };
+}
+
+export function describeLate(rules: LeaseRules, days: number): QuestionView {
+  const result = simulateLate(rules, days);
+  if (!result.ok) {
+    return describeBlocked(result, {
+      mainRule: "late",
+      absent: "O contrato não diz quanto custa atrasar.",
+      incomplete: "Ainda não dá para calcular o atraso.",
+    });
+  }
+
+  const request = "Você pode pedir outro vencimento antes de assinar.";
+  const position = countOf(days, "dia", "dias");
+  return {
+    ok: true,
+    headline: `Pagar com ${position} de atraso acrescenta ${formatCents(result.extraCents)}.`,
+    position,
+    amounts: [
+      { label: "Aluguel do mês", value: formatCents(result.rentCents) },
+      { label: "Total com atraso", value: formatCents(result.totalCents) },
+    ],
+    suggestion: isUsable(rules, "dueDay")
+      ? `O aluguel vence no dia ${rules.dueDay.value}. ${request}`
+      : request,
+    source: `Regra lida ${listClauses(result.clauses)}:`,
+    formula: result.formula,
+    formulaNote: null,
+    usedRules: result.usedRules,
+    litRules: result.usedRules,
+  };
+}
+
+export function describeAdjustment(rules: LeaseRules, percent: number): QuestionView {
+  const result = simulateAdjustment(rules, percent);
+  if (!result.ok) {
+    return describeBlocked(result, {
+      mainRule: "adjustment",
+      absent: "O contrato não diz como o aluguel é reajustado.",
+      incomplete: "Ainda não dá para calcular o reajuste.",
+    });
+  }
+
+  const { rule } = result;
+  const index = rule.index === "other" ? "índice" : rule.index;
+  const cap = rule.capPercent === null ? null : formatPercent(rule.capPercent);
+  const withCap = result.capped
+    ? `O índice passou do teto, então o reajuste para em ${cap}.`
+    : `O contrato limita cada reajuste a ${cap}.`;
+
+  return {
+    ok: true,
+    headline: `Com ${index} de ${formatPercent(percent)}, o aluguel passa a ${formatCents(result.newRentCents)}.`,
+    position: formatPercent(percent),
+    amounts: [
+      { label: "Aluguel hoje", value: formatCents(result.rentCents) },
+      { label: "A mais em um ano", value: formatCents(result.extraPerYearCents) },
+    ],
+    suggestion:
+      cap === null ? "A cláusula não limita o reajuste. Você pode pedir um teto, como 6% ao ano." : withCap,
+    source: `Regra lida ${listClauses(result.clauses)}:`,
+    formula: result.formula,
+    formulaNote: result.firstDate === null ? null : `a partir de ${formatMonth(result.firstDate)}`,
+    usedRules: result.usedRules,
+    litRules: result.usedRules,
+  };
+}
