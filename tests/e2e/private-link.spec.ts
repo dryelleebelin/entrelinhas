@@ -59,7 +59,7 @@ test("mostra o texto mascarado antes de salvar, e nada sai do navegador até a p
   await expectAccessible(page);
 });
 
-test("o link abre em outro navegador, com a mesma conta, e para de abrir depois de apagado", async ({
+test("o link abre em outro navegador, com a mesma conta e sem os dados pessoais", async ({
   page,
   browser,
 }) => {
@@ -74,22 +74,27 @@ test("o link abre em outro navegador, com a mesma conta, e para de abrir depois 
   await expect(visitor.getByText("Regra ainda não conferida por quem salvou")).toBeVisible();
   await expect(visitor.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(visitor.locator('meta[name="referrer"]')).toHaveAttribute("content", "no-referrer");
-  await expectAccessible(visitor);
-
-  await press(visitor, "Apagar agora");
-  await expect(visitor.getByRole("button", { name: "Apagar de vez" })).toBeFocused();
-  await press(visitor, "Manter");
-  await press(visitor, "Apagar agora");
-  await expectAccessible(visitor);
-  await press(visitor, "Apagar de vez");
-  await expect(headline(visitor)).toHaveText("A análise foi apagada.");
-  await expect(headline(visitor)).toBeFocused();
-
-  const again = await visitor.goto(url);
-  expect(again?.status()).toBe(404);
-  await expect(headline(visitor)).toHaveText("Este link não abre nenhuma análise.");
+  await expect(visitor.locator("main")).not.toContainText("123.456");
   await expectAccessible(visitor);
   await visitor.context().close();
+});
+
+test("quem abre o link pode apagar, e ele para de abrir na hora", async ({ page }) => {
+  const url = await createLink(page);
+  await page.goto(url);
+  await press(page, "Apagar agora");
+  await expect(page.getByRole("button", { name: "Apagar de vez" })).toBeFocused();
+  await press(page, "Manter");
+  await press(page, "Apagar agora");
+  await expectAccessible(page);
+  await press(page, "Apagar de vez");
+  await expect(headline(page)).toHaveText("A análise foi apagada.");
+  await expect(headline(page)).toBeFocused();
+
+  const again = await page.goto(url);
+  expect(again?.status()).toBe(404);
+  await expect(headline(page)).toHaveText("Este link não abre nenhuma análise.");
+  await expectAccessible(page);
 });
 
 test("dá para apagar logo depois de criar, e o contrato continua na tela", async ({ page }) => {

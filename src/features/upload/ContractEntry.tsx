@@ -141,8 +141,9 @@ export function ContractEntry({ initialText, onSubmit }: Props) {
           <h2>O que acontece com o seu contrato</h2>
           <p>
             O texto colado é lido no seu navegador e não sai dele. O PDF passa pelo nosso servidor só para
-            virar texto e não fica guardado. <Link href="/privacidade">Como tratamos o contrato</Link>.
+            virar texto e não fica guardado.
           </p>
+          <Link href="/privacidade">Como tratamos o contrato</Link>
         </div>
         <button
           type="button"

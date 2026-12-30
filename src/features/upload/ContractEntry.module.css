@@ -151,7 +151,9 @@
 }
 
 .privacy a {
+  display: inline-block;
   color: inherit;
+  line-height: 44px;
   text-underline-offset: 4px;
 }
 
