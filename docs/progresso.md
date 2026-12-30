@@ -60,12 +60,12 @@ Branch: `feat/interface-da-simulacao`
 
 Branch: `feat/banco-e-exemplos`
 
-- [ ] `feat: adiciona esquema e migrações do banco`
-- [ ] `feat: carrega contratos de exemplo`
-- [ ] `feat: consulta IPCA e IGP-M com valor guardado`
-- [ ] Portão: tipos, lint, testes e build sem erro
-- [ ] Comparação visual com `referencia/`
-- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+- [x] `feat: adiciona esquema e migrações do banco`
+- [x] `feat: carrega contratos de exemplo`
+- [x] `feat: consulta IPCA e IGP-M com valor guardado`
+- [x] Portão: tipos, lint, testes e build sem erro
+- [x] Comparação visual com `referencia/`
+- [x] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
 
 ### 5. Entrada do contrato
 
@@ -202,3 +202,4 @@ Branch: `docs/publicacao`
 - 30/12/2026: etapa 1 pronta. O ESLint fica na 9.39.5 porque três plugins do Next ainda não aceitam a 10. A versão 9 já aparece como sem suporte: rever quando os plugins atualizarem.
 - 30/12/2026: etapa 2 pronta, com 69 testes. A multa em aluguéis também depende da cláusula do aluguel, então a conta de saída cita as cláusulas 1, 2 e 5 (o protótipo citava só 1 e 5).
 - 30/12/2026: etapa 3 pronta: 48 testes de navegador nos cinco perfis. Os testes de navegador das etapas 1 e 2 não valiam: a porta 3100 já era de outro projeto local, e o Playwright aproveitou aquele servidor. A porta agora é 3417 e o reaproveitamento foi desligado.
+- 30/12/2026: etapa 4 pronta. O banco na Neon ainda não existe: tudo foi testado no PGlite, e a migração e a carga rodaram contra um servidor Postgres local. Consulta real em 30/12/2026: IPCA de 4,82% até novembro e IGP-M de 6,73% até dezembro.
