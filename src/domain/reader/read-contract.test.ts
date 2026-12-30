@@ -675,6 +675,6 @@ describe("numeração de outros modelos", () => {
 
 test("um texto enorme só com números por extenso não trava a página", () => {
   const start = performance.now();
-  readContract("vinte e trinta e ".repeat(3500));
+  readContract("vinte e trinta e ".repeat(5000));
   expect(performance.now() - start).toBeLessThan(1500);
 });
