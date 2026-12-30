@@ -6,8 +6,9 @@ export const MAX_PDF_BYTES = 4 * 1024 * 1024;
 export type PdfProblem = "not-pdf" | "too-large" | "protected" | "no-text" | "unreadable";
 export type PdfTextResult = { ok: true; text: string } | { ok: false; reason: PdfProblem };
 
-const isHeading = (line: string) => /\p{L}/u.test(line) && line === line.toLocaleUpperCase("pt-BR");
-const startsParagraph = (line: string) => startsClause(line) || /^(?:par[áa]grafo\b|§|[a-z]\)\s)/i.test(line);
+export const isHeading = (line: string) => /\p{L}/u.test(line) && line === line.toLocaleUpperCase("pt-BR");
+export const startsParagraph = (line: string) =>
+  startsClause(line) || /^(?:par[áa]grafo\b|§|[a-z]\)\s)/i.test(line);
 
 /** O PDF quebra a linha na margem. Aqui cada cláusula ou parágrafo volta a ocupar uma linha só. */
 export function tidyExtractedText(text: string): string {

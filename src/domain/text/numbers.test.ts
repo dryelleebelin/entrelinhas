@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { parseDate, parseQuantity } from "./numbers";
+import { fold, moneyIn, parseDate, parseQuantity } from "./numbers";
 
 describe("parseQuantity", () => {
   test.each([
@@ -52,4 +52,20 @@ test.each([
   ["10 de brumario de 2026", null],
 ])("parseDate: %s", (text, expected) => {
   expect(parseDate(text)).toBe(expected);
+});
+
+test("extenso de porcentagem quebrada não é comparado, para não acusar contradição falsa", () => {
+  expect(parseQuantity(fold("0,033 (trinta e três milésimos)"))).toBe(0.033);
+});
+
+test("fold mantém o tamanho do texto, mesmo quando a letra muda de forma", () => {
+  const text = "Locação Nº 1 – İ ﬁm";
+  expect(fold(text)).toHaveLength(text.length);
+  expect(fold("AÇÃO")).toBe("acao");
+});
+
+test("moneyIn acha algarismos e extenso, e ignora o que se contradiz", () => {
+  expect(moneyIn("Paga R$ 1.500,50 e mais dois mil reais.")).toEqual([150_050, 200_000]);
+  expect(moneyIn("Paga R$ 1.500,00 (dois mil reais).")).toEqual([]);
+  expect(moneyIn("Paga em 30 dias.")).toEqual([]);
 });
