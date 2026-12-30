@@ -1,0 +1,43 @@
+{
+  "description": "Acordo informal de kitnet, sem numeração.",
+  "expected": {
+    "termMonths": {
+      "value": 6,
+      "clause": null
+    },
+    "startDate": {
+      "value": "2025-08-01",
+      "clause": null
+    },
+    "rentCents": {
+      "value": 70000,
+      "clause": null
+    },
+    "dueDay": {
+      "value": 8,
+      "clause": null
+    },
+    "adjustment": {
+      "value": null,
+      "clause": null,
+      "why": "absent"
+    },
+    "late": {
+      "value": null,
+      "clause": null,
+      "why": "absent"
+    },
+    "earlyExit": {
+      "value": {
+        "kind": "fixed",
+        "amountCents": 50000,
+        "proportional": false
+      },
+      "clause": null
+    },
+    "noticeDays": {
+      "value": 15,
+      "clause": null
+    }
+  }
+}

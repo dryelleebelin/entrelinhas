@@ -1,0 +1,42 @@
+{
+  "description": "Formulário de papelaria com cláusulas em ordinais e linhas quebradas.",
+  "expected": {
+    "termMonths": {
+      "value": 12,
+      "clause": "1"
+    },
+    "startDate": {
+      "value": "2024-01-15",
+      "clause": "1"
+    },
+    "rentCents": {
+      "value": 95000,
+      "clause": "2"
+    },
+    "dueDay": {
+      "value": 5,
+      "clause": "2"
+    },
+    "adjustment": {
+      "value": null,
+      "clause": null,
+      "why": "absent"
+    },
+    "late": {
+      "value": {
+        "finePercent": 2,
+        "monthlyInterestPercent": 0
+      },
+      "clause": "3"
+    },
+    "earlyExit": {
+      "value": null,
+      "clause": null,
+      "why": "absent"
+    },
+    "noticeDays": {
+      "value": 30,
+      "clause": "8"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "description": "Modelo de administradora com itens decimais e multa sobre os aluguéis restantes.",
+  "expected": {
+    "termMonths": {
+      "value": 30,
+      "clause": "2.1"
+    },
+    "startDate": {
+      "value": "2024-06-10",
+      "clause": "2.1"
+    },
+    "rentCents": {
+      "value": 278050,
+      "clause": "3.1"
+    },
+    "dueDay": {
+      "value": 15,
+      "clause": "3.2"
+    },
+    "adjustment": {
+      "value": {
+        "index": "other",
+        "everyMonths": 12,
+        "capPercent": null
+      },
+      "clause": "3.3"
+    },
+    "late": {
+      "value": {
+        "finePercent": 10,
+        "monthlyInterestPercent": 1
+      },
+      "clause": "4.1"
+    },
+    "earlyExit": {
+      "value": null,
+      "clause": "8.2",
+      "why": "multa em percentual da soma dos aluguéis restantes"
+    },
+    "noticeDays": {
+      "value": 30,
+      "clause": "8.1"
+    }
+  }
+}
