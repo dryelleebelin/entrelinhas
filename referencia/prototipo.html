@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entrelinhas</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Onest:wght@400;500;700&display=swap"><style>
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:hidden;display:flow-root}button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+button:disabled{cursor:default}:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}canvas,svg{display:block;width:100%}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:var(--trk,4px);background:var(--trc,currentColor);border-radius:9px}
+input[type=range]::-moz-range-track{height:var(--trk,4px);background:var(--trc,currentColor);border-radius:9px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--th,currentColor);margin-top:calc((var(--trk,4px) - 26px)/2);border:3px solid var(--thb,#fff)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--th,currentColor);border:3px solid var(--thb,#fff)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<style>
+body{background:#2437c9;color:#fff;font:16px/1.5 Onest,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;gap:16px}
+header b{font:600 24px/1 Newsreader,serif}header span{font-size:14px;opacity:.85}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:0;align-items:stretch}
+.folha{background:#fff;color:#15172b;margin:0 0 0 28px;padding:34px 38px 26px;font:17px/1.5 Newsreader,serif;border-radius:3px 3px 0 0;box-shadow:0 18px 50px #0b146055}
+.folha h2{font:600 21px/1.2 Newsreader,serif;margin-bottom:16px}
+.folha p{padding:7px 0;color:#5b5e76;transition:color .3s}.folha p b{color:#15172b}
+.folha p span{background:linear-gradient(#ffe24a,#ffe24a) 0 0/0% 100% no-repeat;transition:background-size .7s;padding:2px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.folha p.on{color:#15172b}.folha p.on span{background-size:100% 100%}
+.nota{display:none;margin:4px 0 8px 22px;padding:10px 14px;background:#2437c9;color:#fff;font:14px/1.45 Onest,sans-serif;border-radius:2px 14px 14px 14px}.nota.on{display:block}
+.lado{padding:4px 32px 30px 40px}
+.abas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.abas button{min-height:44px;padding:0 17px;border-radius:99px;border:1.5px solid #ffffff70}.abas button[aria-pressed=true]{background:#fff;color:#2437c9;border-color:#fff;font-weight:700}
+h1{font:600 clamp(28px,3.3vw,42px)/1.08 Newsreader,serif;letter-spacing:-.015em;min-height:2.16em}
+.regua{position:relative;margin:14px 0 4px;--trk:6px;--trc:#ffffff55;--th:#ffe24a;--thb:#2437c9}
+.marcas{display:flex;justify-content:space-between;font-size:14px;opacity:.85}
+.conta{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:1px}.conta div{padding:16px 18px;background:#ffffff1c}.conta div+div{background:#ffe24a;color:#15172b}
+.conta small{font-size:14px;display:block}.conta strong{font:600 clamp(26px,3vw,38px)/1.15 Newsreader,serif;font-variant-numeric:tabular-nums}
+.neg{margin-top:18px;font-size:17px;max-width:52ch;min-height:4.5em}.regra{margin-top:12px;font-size:15px}.regra code{font:500 15px/1.6 Onest,sans-serif;background:#1727a0;padding:3px 8px;border-radius:5px}.regra button{min-height:44px;text-decoration:underline;text-underline-offset:4px;padding:0}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}.lado{order:-1;padding:4px 18px 26px}.folha{margin:0 10px;padding:26px 20px}header{padding:16px 18px}header span{display:none}}
+</style></head><body>
+<header><b>Entrelinhas</b><span>Contrato de aluguel, Rua das Acácias 118</span></header>
+<main><section class="folha" aria-label="Contrato"><h2>Contrato de locação residencial</h2>
+<p data-c="1"><b>1.</b> <span>O prazo da locação é de 30 meses, com início em 1º de março de 2026 e término em 31 de agosto de 2028.</span></p>
+<p data-c="2"><b>2.</b> <span>O aluguel mensal é de R$ 2.400,00, com vencimento no dia 5 de cada mês.</span></p>
+<p data-c="3"><b>3.</b> <span>O valor será reajustado a cada 12 meses pela variação do IPCA.</span></p>
+<p data-c="4"><b>4.</b> <span>O atraso no pagamento gera multa de 10% e juros de 1% ao mês, contados por dia.</span></p>
+<p data-c="5"><b>5.</b> <span>Na devolução antecipada, o locatário pagará multa de três aluguéis, qualquer que seja o tempo já cumprido.</span></p>
+<div class="nota" id="nota">A Lei do Inquilinato (art. 4º) manda calcular essa multa de forma proporcional ao tempo cumprido.</div>
+<p data-c="6"><b>6.</b> <span>A intenção de sair deve ser comunicada por escrito, com 30 dias de antecedência.</span></p></section>
+<section class="lado"><div class="abas" role="group" aria-label="Situação"><button data-k="sair">E se eu sair antes?</button><button data-k="atraso">E se eu atrasar?</button><button data-k="reajuste">E se o IPCA subir?</button></div>
+<h1 id="t"></h1><div class="regua"><label class="sr" for="r" id="rl"></label><input type="range" id="r"><div class="marcas"><span id="a"></span><span id="b"></span></div></div>
+<div class="conta" aria-live="polite"><div><small id="l1"></small><strong id="v1"></strong></div><div><small id="l2"></small><strong id="v2"></strong></div></div>
+<p class="neg" id="ng"></p><div class="regra"><p id="fr"></p><button id="ok" aria-pressed="false">Conferi esta regra com o texto</button></div></section></main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calmo=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const reais=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+function tela(c,altura){const g=c.getContext("2d"),r=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=altura||c.clientHeight;c.width=w*r;c.height=h*r;c.style.height=h+"px";g.setTransform(r,0,0,r,0,0);return{g,w,h}}
+</script><script>{
+const mes=n=>new Date(2026,2+n-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+const K={sair:{min:1,max:29,v:9,a:"1º mês",b:"Fim do contrato",c:[1,5,6],l:"Mês da saída",f:m=>[`Sair em ${mes(m)}, no ${m}º mês, custa ${reais(7200*(30-m)/30)}.`,"O que o contrato cobra",7200,"O que a lei permite",7200*(30-m)/30,`Regra lida das cláusulas 1 e 5: <code>3 aluguéis × ${30-m} meses que faltam ÷ 30</code>`]},
+atraso:{min:1,max:60,v:12,a:"1 dia",b:"60 dias",c:[2,4],l:"Dias de atraso",f:d=>[`Pagar com ${d} ${d>1?"dias":"dia"} de atraso acrescenta ${reais(240+.8*d)}.`,"Aluguel do mês",2400,"Total com atraso",2640+.8*d,`Regra lida da cláusula 4: <code>10% + 1% ao mês ÷ 30 × ${d} ${d>1?"dias":"dia"}</code>`]},
+reajuste:{min:0,max:12,s:.1,v:4.5,a:"0%",b:"12%",c:[2,3],l:"IPCA em 12 meses",f:i=>[`Com IPCA de ${i.toLocaleString("pt-BR")}%, o aluguel passa a ${reais(2400*(1+i/100))}.`,"Aluguel hoje",2400,"A mais em um ano",2400*i/100*12,`Regra lida da cláusula 3: <code>aluguel × (1 + IPCA)</code> a partir de março de 2027`]}};
+let k="sair";const r=$("#r");
+function ver(){const d=K[k];d.v=+r.value;const x=d.f(d.v);$("#t").textContent=x[0];$("#l1").textContent=x[1];$("#v1").textContent=reais(x[2]);$("#l2").textContent=x[3];$("#v2").textContent=reais(x[4]);$("#fr").innerHTML=x[5];$("#ng").textContent=k==="sair"?`Antes de assinar, peça para trocar “qualquer que seja o tempo já cumprido” por “proporcional ao tempo restante”. Neste cenário, são ${reais(x[2]-x[4])} de diferença.`:k==="atraso"?`Se o salário cai depois do dia 5, vale pedir outro vencimento. Mudar para o dia 10 costuma ser simples de negociar.`:`A cláusula não limita o reajuste. Você pode pedir um teto, como 6% ao ano.`}
+function abrir(n){k=n;const d=K[k];r.min=d.min;r.max=d.max;r.step=d.s||1;r.value=d.v;$("#a").textContent=d.a;$("#b").textContent=d.b;$("#rl").textContent=d.l;
+$$(".abas button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));$$(".folha p").forEach(p=>p.classList.toggle("on",d.c.includes(+p.dataset.c)));$("#nota").classList.toggle("on",k==="sair");$("#ok").setAttribute("aria-pressed",false);$("#ok").textContent="Conferi esta regra com o texto";ver()}
+r.oninput=ver;$$(".abas button").forEach(b=>b.onclick=()=>abrir(b.dataset.k));$("#ok").onclick=e=>{const s=e.target.getAttribute("aria-pressed")!=="true";e.target.setAttribute("aria-pressed",s);e.target.textContent=s?"Regra conferida por você":"Conferi esta regra com o texto"};
+abrir("sair")}</script></body></html>

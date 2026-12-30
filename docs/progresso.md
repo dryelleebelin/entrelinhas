@@ -1,0 +1,201 @@
+# Progresso do Entrelinhas
+
+Marque um item só depois de rodar a prova. Os itens com nome de commit são o mínimo esperado em cada etapa.
+
+## Etapas
+
+### 0. Preparação
+
+Branch: `chore/preparacao`
+
+- [x] Pasta conferida: vazia
+- [x] Protótipo gravado em `referencia/prototipo.html`, sem mudança
+- [x] Interações usadas e capturas guardadas em 1280 × 900 e 390 × 800
+- [x] `docs/especificacao.md`, `docs/progresso.md` e `CLAUDE.md` criados
+- [x] Plano aprovado
+- [x] `chore: adiciona protótipo de referência e especificação`
+
+### 1. Base do projeto
+
+Branch: `chore/base-do-projeto`
+
+- [ ] Página simples no ar localmente
+- [ ] `chore: cria projeto Next.js com TypeScript estrito`
+- [ ] `test: configura Vitest e Playwright`
+- [ ] `ci: verifica tipos, lint, testes e build`
+- [ ] Portão: tipos, lint, testes e build sem erro
+- [ ] Comparação visual com `referencia/`
+- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+
+### 2. Motor de regras
+
+Branch: `feat/motor-de-regras`
+
+- [ ] Teste escrito antes de cada regra
+- [ ] Tabela de valores da seção 4 provada em teste
+- [ ] Casos de borda: prazo zero, mês maior que o prazo, multa fixa, contrato já proporcional, regras ausentes e virada de ano
+- [ ] `feat: calcula saída antecipada proporcional`
+- [ ] `feat: calcula multa e juros por atraso`
+- [ ] `feat: calcula reajuste por índice`
+- [ ] `test: cobre regras ausentes e limites`
+- [ ] Portão: tipos, lint, testes e build sem erro
+- [ ] Comparação visual com `referencia/`
+- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+
+### 3. Interface da simulação
+
+Branch: `feat/interface-da-simulacao`
+
+- [ ] Portão extra: fidelidade à referência em 1280 e 390 px
+- [ ] Defeitos do protótipo corrigidos (seção 3), mais o singular em “1 mês que falta”
+- [ ] `feat: cria folha com cláusulas destacadas`
+- [ ] `feat: adiciona painel de simulação`
+- [ ] `feat: adapta simulação ao celular`
+- [ ] `fix(a11y): anuncia resultado da simulação`
+- [ ] Portão: tipos, lint, testes e build sem erro
+- [ ] Comparação visual com `referencia/`
+- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+
+### 4. Banco e exemplos
+
+Branch: `feat/banco-e-exemplos`
+
+- [ ] `feat: adiciona esquema e migrações do banco`
+- [ ] `feat: carrega contratos de exemplo`
+- [ ] `feat: consulta IPCA e IGP-M com valor guardado`
+- [ ] Portão: tipos, lint, testes e build sem erro
+- [ ] Comparação visual com `referencia/`
+- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+
+### 5. Entrada do contrato
+
+Branch: `feat/entrada-do-contrato`
+
+- [ ] `feat: extrai texto de PDF`
+- [ ] `feat: mascara dados pessoais`
+- [ ] `feat: valida contrato antes do envio`
+- [ ] Portão: tipos, lint, testes e build sem erro
+- [ ] Comparação visual com `referencia/`
+- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+
+### 6. Leitura por IA
+
+Branch: `feat/leitura-por-ia`
+
+- [ ] Primeiro com respostas gravadas, depois com a API de verdade
+- [ ] `feat: lê cláusulas com saída estruturada`
+- [ ] `feat: confere trechos com o texto original`
+- [ ] `feat: limita leituras por visitante e por dia`
+- [ ] `test: cobre recusa, corte e contrato malicioso`
+- [ ] Portão: tipos, lint, testes e build sem erro
+- [ ] Comparação visual com `referencia/`
+- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+
+### 7. Conferência das regras
+
+Branch: `feat/conferencia-das-regras`
+
+- [ ] `feat: permite conferir e corrigir regras lidas`
+- [ ] `feat: bloqueia cálculo com regra sem comprovação`
+- [ ] Portão: tipos, lint, testes e build sem erro
+- [ ] Comparação visual com `referencia/`
+- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+
+### 8. Avaliação
+
+Branch: `test/avaliacao-da-leitura`
+
+- [ ] Custo estimado informado e aprovado antes de rodar
+- [ ] `test: adiciona avaliação da leitura de contratos`
+- [ ] `docs: registra resultado da avaliação`
+- [ ] Portão: tipos, lint, testes e build sem erro
+- [ ] Comparação visual com `referencia/`
+- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+
+### 9. Link privado e privacidade
+
+Branch: `feat/link-privado`
+
+- [ ] `feat: guarda análise com validade e exclusão`
+- [ ] `docs: explica privacidade e limites`
+- [ ] Portão: tipos, lint, testes e build sem erro
+- [ ] Comparação visual com `referencia/`
+- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+
+### 10. Refinamento
+
+Branch: `feat/refinamento`
+
+- [ ] Todos os estados desenhados, com antes e depois apresentados
+- [ ] `fix(a11y): ...`
+- [ ] `perf: ...`
+- [ ] `feat: adiciona imagem de compartilhamento`
+- [ ] Portão: tipos, lint, testes e build sem erro
+- [ ] Comparação visual com `referencia/`
+- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+
+### 11. Publicação
+
+Branch: `docs/publicacao`
+
+- [ ] Fluxo principal testado no endereço público
+- [ ] Relatório final com prova de cada critério
+- [ ] `docs: escreve README com decisões e limites`
+- [ ] `chore: prepara versão 1.0.0`
+- [ ] Marca `v1.0.0`
+- [ ] Portão: tipos, lint, testes e build sem erro
+- [ ] Comparação visual com `referencia/`
+- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+
+## Depende da Dryelle
+
+- [ ] Repositório vazio no GitHub
+- [ ] Banco na Neon
+- [ ] Projeto na Vercel
+- [ ] Chave da Claude API de um projeto separado, com limite de gasto
+- [ ] Ok para rodar a avaliação paga
+- [ ] Teste no celular
+
+## Critérios de conclusão
+
+### Funcionalidade
+- [ ] As três perguntas funcionam com os três exemplos, sem chamar a IA.
+- [ ] Colar texto e enviar PDF funcionam até a simulação, no endereço público.
+- [ ] Toda conta mostra as cláusulas, a fórmula e se a regra foi conferida.
+- [ ] Nenhum trecho inexistente no contrato é aceito como prova.
+- [ ] Limite de uso, IA fora do ar, Banco Central fora do ar e PDF sem texto têm resposta útil.
+- [ ] A avaliação atinge a meta, e o README mostra o número real, mesmo se ficar abaixo.
+- [ ] O contrato da pessoa não aparece em log, métrica nem banco sem ela pedir.
+
+### Desempenho
+- [ ] Lighthouse no celular, no endereço público: desempenho 95+, acessibilidade 100, boas práticas 95+ e SEO 100.
+- [ ] Conteúdo principal em até 2 s, sem salto de layout, e régua sem engasgo.
+
+### Qualidade visual
+- [ ] Lado a lado com a referência, em 1280 e 390 px, a composição, as cores, as fontes e o ritmo são os mesmos, ou melhores por um motivo que você explicou.
+- [ ] Todos os estados têm desenho próprio: vazio, carregando, erro, sucesso, foco, desativado, página não encontrada e erro do servidor.
+- [ ] Ícone do site, título, descrição e imagem de compartilhamento próprios.
+
+### Responsividade
+- [ ] Sem rolagem horizontal nem texto cortado em 360, 390, 768, 1024, 1280, 1440 e 1920 px, e com zoom de 200%.
+
+### Acessibilidade (WCAG 2.2 AA)
+- [ ] Tudo funciona só com o teclado, com foco visível e ordem lógica.
+- [ ] Zero violação do axe em todas as telas e estados principais.
+- [ ] Textos com contraste de 4,5:1, e controles e gráficos com 3:1. Nenhuma informação depende só da cor.
+- [ ] Mudanças importantes são anunciadas ao leitor de tela, e `prefers-reduced-motion` é respeitado.
+
+### Código e testes
+- [ ] TypeScript em modo estrito, sem `any` sem justificativa, sem dependência ou código morto e sem aviso no console.
+- [ ] Regras de negócio com pelo menos 90% de linhas cobertas, e os valores da seção 4 conferidos em teste.
+- [ ] Playwright passa em Chromium, Firefox e WebKit, em tamanho de computador e de celular.
+- [ ] GitHub Actions roda tipos, lint, testes e build a cada envio, e está verde.
+
+### Entrega
+- [ ] No ar na Vercel, com o fluxo principal testado no endereço público.
+- [ ] README com captura, link, o problema, as decisões técnicas e o que foi descartado, um diagrama simples, como rodar, como testar, limites conhecidos e projetos parecidos. Não diga que a ideia é inédita.
+- [ ] Nenhum segredo no histórico do Git.
+
+## Registro
+
+- 30/12/2026: preparação feita. O protótipo dá os mesmos valores da tabela da seção 4 nos dois tamanhos. O IPCA de 12/2025 a 11/2026, pela série 433, dá 4,8164%.
