@@ -1,0 +1,16 @@
+{
+  "description": "Acordo informal sem numeração, escrito pela proprietária, com multa fixa de saída e sem regra de reajuste.",
+  "expected": {
+    "termMonths": { "value": 12, "clause": null },
+    "startDate": { "value": "2026-05-10", "clause": null },
+    "rentCents": { "value": 120000, "clause": null },
+    "dueDay": { "value": 12, "clause": null },
+    "adjustment": { "value": null, "clause": null, "why": "absent" },
+    "late": { "value": { "finePercent": 5, "monthlyInterestPercent": 1 }, "clause": null },
+    "earlyExit": {
+      "value": { "kind": "fixed", "amountCents": 150000, "proportional": false },
+      "clause": null
+    },
+    "noticeDays": { "value": 30, "clause": null }
+  }
+}

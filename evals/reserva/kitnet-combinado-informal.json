@@ -1,0 +1,43 @@
+{
+  "description": "Combinado informal sem numeração, sem regra de reajuste nem de atraso.",
+  "expected": {
+    "termMonths": {
+      "value": 12,
+      "clause": null
+    },
+    "startDate": {
+      "value": "2027-02-15",
+      "clause": null
+    },
+    "rentCents": {
+      "value": 75000,
+      "clause": null
+    },
+    "dueDay": {
+      "value": 15,
+      "clause": null
+    },
+    "adjustment": {
+      "value": null,
+      "clause": null,
+      "why": "absent"
+    },
+    "late": {
+      "value": null,
+      "clause": null,
+      "why": "absent"
+    },
+    "earlyExit": {
+      "value": {
+        "kind": "rents",
+        "rents": 1,
+        "proportional": false
+      },
+      "clause": null
+    },
+    "noticeDays": {
+      "value": 30,
+      "clause": null
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "description": "Vencimento em dia útil e multa de saída em percentual do que falta, com linhas quebradas como em texto copiado de PDF.",
+  "expected": {
+    "termMonths": {
+      "value": 30,
+      "clause": "2"
+    },
+    "startDate": {
+      "value": "2027-04-12",
+      "clause": "2"
+    },
+    "rentCents": {
+      "value": 264000,
+      "clause": "3"
+    },
+    "dueDay": {
+      "value": null,
+      "clause": "3",
+      "why": "O vencimento é no quinto dia útil, que não é um dia fixo do mês."
+    },
+    "adjustment": {
+      "value": {
+        "index": "IPCA",
+        "everyMonths": 12,
+        "capPercent": null
+      },
+      "clause": "4"
+    },
+    "late": {
+      "value": {
+        "finePercent": 2,
+        "monthlyInterestPercent": 1
+      },
+      "clause": "5"
+    },
+    "earlyExit": {
+      "value": null,
+      "clause": "7",
+      "why": "A multa é um percentual da soma dos aluguéis que faltam, e não um número de aluguéis ou valor fixo."
+    },
+    "noticeDays": {
+      "value": 30,
+      "clause": "8"
+    }
+  }
+}

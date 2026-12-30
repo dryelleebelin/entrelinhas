@@ -1,0 +1,49 @@
+{
+  "description": "Contrato copiado de PDF, com linhas quebradas e multa em valor fixo proporcional.",
+  "expected": {
+    "termMonths": {
+      "value": 24,
+      "clause": "3"
+    },
+    "startDate": {
+      "value": "2023-11-20",
+      "clause": "3"
+    },
+    "rentCents": {
+      "value": 132000,
+      "clause": "2"
+    },
+    "dueDay": {
+      "value": 25,
+      "clause": "2"
+    },
+    "adjustment": {
+      "value": {
+        "index": "IPCA",
+        "everyMonths": 12,
+        "capPercent": null
+      },
+      "clause": "5"
+    },
+    "late": {
+      "value": {
+        "finePercent": 5,
+        "monthlyInterestPercent": 1
+      },
+      "clause": "6"
+    },
+    "earlyExit": {
+      "value": {
+        "kind": "fixed",
+        "amountCents": 360000,
+        "proportional": true
+      },
+      "clause": "8"
+    },
+    "noticeDays": {
+      "value": null,
+      "clause": null,
+      "why": "absent"
+    }
+  }
+}

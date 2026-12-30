@@ -1,0 +1,13 @@
+{
+  "description": "Contrato de imobiliária de 48 meses com bonificação de pontualidade, juros ao ano e multa de infração separada da multa de saída.",
+  "expected": {
+    "termMonths": { "value": 48, "clause": "2" },
+    "startDate": { "value": "2025-09-01", "clause": "2" },
+    "rentCents": { "value": 289050, "clause": "3" },
+    "dueDay": { "value": 7, "clause": "3" },
+    "adjustment": { "value": { "index": "IPCA", "everyMonths": 12, "capPercent": null }, "clause": "4" },
+    "late": { "value": { "finePercent": 10, "monthlyInterestPercent": 1 }, "clause": "6" },
+    "earlyExit": { "value": { "kind": "rents", "rents": 3, "proportional": true }, "clause": "10" },
+    "noticeDays": { "value": 30, "clause": "10" }
+  }
+}

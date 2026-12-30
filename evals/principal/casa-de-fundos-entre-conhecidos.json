@@ -1,0 +1,48 @@
+{
+  "description": "Acordo informal entre conhecidos, sem numeração, com multa de saída em valor fixo e sem juros.",
+  "expected": {
+    "termMonths": {
+      "value": 18,
+      "clause": null
+    },
+    "startDate": {
+      "value": "2027-02-08",
+      "clause": null
+    },
+    "rentCents": {
+      "value": 89000,
+      "clause": null
+    },
+    "dueDay": {
+      "value": 8,
+      "clause": null
+    },
+    "adjustment": {
+      "value": {
+        "index": "IPCA",
+        "everyMonths": 12,
+        "capPercent": null
+      },
+      "clause": null
+    },
+    "late": {
+      "value": {
+        "finePercent": 5,
+        "monthlyInterestPercent": 0
+      },
+      "clause": null
+    },
+    "earlyExit": {
+      "value": {
+        "kind": "fixed",
+        "amountCents": 100000,
+        "proportional": false
+      },
+      "clause": null
+    },
+    "noticeDays": {
+      "value": 20,
+      "clause": null
+    }
+  }
+}

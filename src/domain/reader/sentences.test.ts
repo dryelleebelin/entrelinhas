@@ -36,3 +36,43 @@ describe("splitSentences", () => {
     expect(numbers).toEqual([null, "4", "4", "4"]);
   });
 });
+
+describe("título da cláusula", () => {
+  const headings = (text: string) =>
+    splitSentences(text).map(({ start, end, heading }) => [heading, text.slice(start, end)]);
+
+  test("título em linha própria vale para os itens da seção", () => {
+    expect(headings("2. PRAZO\n2.1. 24 meses.\n2.2. Prorroga-se.\n3. PREÇO\n3.1. R$ 900,00.")).toEqual([
+      ["prazo", "24 meses."],
+      ["prazo", "Prorroga-se."],
+      ["preco", "R$ 900,00."],
+    ]);
+    expect(headings("CLÁUSULA OITAVA – DA RESCISÃO\nQuem sair paga multa.")).toEqual([
+      ["da rescisao", "Quem sair paga multa."],
+    ]);
+  });
+
+  test("título na mesma linha do texto", () => {
+    expect(headings("Cláusula 2 – Da duração. O contrato dura 3 anos.")).toEqual([
+      ["da duracao", "O contrato dura 3 anos."],
+    ]);
+    expect(headings("3ª) DO ALUGUEL: O valor é de R$ 900,00.")[0]?.[0]).toBe("do aluguel");
+    expect(headings("4. Atraso - multa de 2%.")).toEqual([["atraso", "multa de 2%."]]);
+  });
+
+  test("a cláusula sem título não herda o da anterior", () => {
+    expect(
+      headings("Cláusula 2 – Da duração. Dura 3 anos.\nCláusula 3 – O locatário paga a água.")[1],
+    ).toEqual(["", "O locatário paga a água."]);
+  });
+
+  test("texto comum não vira título", () => {
+    expect(headings("1. O prazo é de 30 meses.")).toEqual([["", "O prazo é de 30 meses."]]);
+    expect(headings("Multa: três aluguéis.")[0]?.[1]).toContain("três aluguéis.");
+  });
+});
+
+test("zero à esquerda não muda o número da cláusula", () => {
+  expect(clauseNumber("Cláusula 02.")).toBe("2");
+  expect(clauseNumber("10.02")).toBe("10.2");
+});

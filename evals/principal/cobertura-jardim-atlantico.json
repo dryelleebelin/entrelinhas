@@ -1,0 +1,49 @@
+{
+  "description": "Contrato redigido por advogado, com algarismos romanos e pagamento em dia útil.",
+  "expected": {
+    "termMonths": {
+      "value": 36,
+      "clause": "2"
+    },
+    "startDate": {
+      "value": "2025-09-01",
+      "clause": "2"
+    },
+    "rentCents": {
+      "value": 420000,
+      "clause": "3"
+    },
+    "dueDay": {
+      "value": null,
+      "clause": "3",
+      "why": "vencimento no quinto dia útil, não em dia fixo do calendário"
+    },
+    "adjustment": {
+      "value": {
+        "index": "IPCA",
+        "everyMonths": 12,
+        "capPercent": 8
+      },
+      "clause": "4"
+    },
+    "late": {
+      "value": {
+        "finePercent": 2,
+        "monthlyInterestPercent": 0.99
+      },
+      "clause": "5"
+    },
+    "earlyExit": {
+      "value": {
+        "kind": "rents",
+        "rents": 4,
+        "proportional": true
+      },
+      "clause": "10"
+    },
+    "noticeDays": {
+      "value": 60,
+      "clause": "9"
+    }
+  }
+}

@@ -18,6 +18,12 @@ describe("tidyExtractedText", () => {
     );
   });
 
+  test("uma sigla no começo da linha não vira título quando a frase ficou aberta", () => {
+    expect(tidyExtractedText("3. Será reajustado pelo\nIGP-M/FGV.")).toBe(
+      "3. Será reajustado pelo IGP-M/FGV.",
+    );
+  });
+
   test("junta a palavra separada por hífen no fim da linha", () => {
     expect(tidyExtractedText("o loca-\ntário pagará")).toBe("o locatário pagará");
   });

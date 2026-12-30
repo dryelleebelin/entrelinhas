@@ -1,0 +1,48 @@
+{
+  "description": "Contrato curto e informal, sem cláusulas numeradas e sem juros de mora.",
+  "expected": {
+    "termMonths": {
+      "value": 12,
+      "clause": null
+    },
+    "startDate": {
+      "value": "2026-04-01",
+      "clause": null
+    },
+    "rentCents": {
+      "value": 75000,
+      "clause": null
+    },
+    "dueDay": {
+      "value": 10,
+      "clause": null
+    },
+    "adjustment": {
+      "value": {
+        "index": "IPCA",
+        "everyMonths": 12,
+        "capPercent": null
+      },
+      "clause": null
+    },
+    "late": {
+      "value": {
+        "finePercent": 2,
+        "monthlyInterestPercent": 0
+      },
+      "clause": null
+    },
+    "earlyExit": {
+      "value": {
+        "kind": "rents",
+        "rents": 1,
+        "proportional": false
+      },
+      "clause": null
+    },
+    "noticeDays": {
+      "value": 30,
+      "clause": null
+    }
+  }
+}

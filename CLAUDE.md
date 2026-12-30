@@ -12,6 +12,7 @@ Simulador de contrato de aluguel: um leitor em código localiza as cláusulas, c
 - `npm run build` e depois `npm run test:e2e`: Playwright sobre a versão de produção, na porta 3417
 - `npm run db:local`: Postgres local (PGlite) na porta 5433, sem Docker. Com `DATABASE_URL` em `.env.local`, rode `npm run db:migrate` e `npm run db:seed`
 - `npm run db:generate`: cria a migração depois de mudar `src/server/db/schema.ts`
+- `npm run eval`: mede o leitor nos contratos de `evals/`, de graça. O resultado e as regras da medição estão em `evals/README.md`
 - `npm run format`: aplica o Prettier
 
 ## Regras

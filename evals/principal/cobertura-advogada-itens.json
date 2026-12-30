@@ -1,0 +1,17 @@
+{
+  "description": "Contrato redigido por advogada, em itens numerados, com vencimento em dia útil, teto no reajuste e juros por dia.",
+  "expected": {
+    "termMonths": { "value": 36, "clause": "2.1" },
+    "startDate": { "value": "2026-01-15", "clause": "2.2" },
+    "rentCents": { "value": 548000, "clause": "3.1" },
+    "dueDay": {
+      "value": null,
+      "clause": "3.2",
+      "why": "vencimento no quinto dia útil, sem dia fixo do calendário"
+    },
+    "adjustment": { "value": { "index": "IPCA", "everyMonths": 12, "capPercent": 6 }, "clause": "3.3" },
+    "late": { "value": { "finePercent": 2, "monthlyInterestPercent": 0.99 }, "clause": "4.2" },
+    "earlyExit": { "value": { "kind": "rents", "rents": 3, "proportional": true }, "clause": "6.2" },
+    "noticeDays": { "value": 60, "clause": "6.1" }
+  }
+}

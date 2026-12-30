@@ -1,4 +1,4 @@
-import { isHeading, startsParagraph } from "./pdf";
+import { endsMidSentence, isHeading, startsParagraph } from "./pdf";
 
 /** Uma linha deste tamanho sem ponto final quase sempre foi cortada pela margem. */
 const FULL_LINE_CHARACTERS = 60;
@@ -21,11 +21,12 @@ export function joinWrappedLines(text: string): string {
     const isUnfinished =
       previous !== undefined &&
       !breakBefore &&
-      !/[.;:!?]["”)]?$/.test(previous) &&
-      !isHeading(previous) &&
-      !isHeading(line) &&
       !startsParagraph(line) &&
-      (/^(?:[\p{Ll}\d(]|R\$)/u.test(line) || previous.length >= FULL_LINE_CHARACTERS);
+      (endsMidSentence(previous) ||
+        (!/[.;:!?]["”)]?$/.test(previous) &&
+          !isHeading(previous) &&
+          !isHeading(line) &&
+          (/^(?:[\p{Ll}\d(]|R\$)/u.test(line) || previous.length >= FULL_LINE_CHARACTERS)));
     if (isUnfinished) paragraphs[paragraphs.length - 1] = `${previous} ${line}`;
     else paragraphs.push(line);
     breakBefore = false;

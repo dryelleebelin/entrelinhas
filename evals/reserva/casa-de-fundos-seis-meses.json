@@ -1,0 +1,45 @@
+{
+  "description": "Contrato curto feito pela proprietária, por seis meses, sem reajuste e com multa de saída em valor fixo.",
+  "expected": {
+    "termMonths": {
+      "value": 6,
+      "clause": "1"
+    },
+    "startDate": {
+      "value": "2027-01-10",
+      "clause": "1"
+    },
+    "rentCents": {
+      "value": 62000,
+      "clause": "2"
+    },
+    "dueDay": {
+      "value": 10,
+      "clause": "2"
+    },
+    "adjustment": {
+      "value": null,
+      "clause": null,
+      "why": "absent"
+    },
+    "late": {
+      "value": {
+        "finePercent": 5,
+        "monthlyInterestPercent": 0
+      },
+      "clause": "3"
+    },
+    "earlyExit": {
+      "value": {
+        "kind": "fixed",
+        "amountCents": 50000,
+        "proportional": false
+      },
+      "clause": "7"
+    },
+    "noticeDays": {
+      "value": 15,
+      "clause": "8"
+    }
+  }
+}

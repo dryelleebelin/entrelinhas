@@ -1,0 +1,48 @@
+{
+  "description": "Multas, juros e prazos escritos por extenso, sem algarismos.",
+  "expected": {
+    "termMonths": {
+      "value": 30,
+      "clause": "2"
+    },
+    "startDate": {
+      "value": "2026-03-10",
+      "clause": "2"
+    },
+    "rentCents": {
+      "value": 185000,
+      "clause": "3"
+    },
+    "dueDay": {
+      "value": 10,
+      "clause": "3"
+    },
+    "adjustment": {
+      "value": {
+        "index": "IPCA",
+        "everyMonths": 12,
+        "capPercent": null
+      },
+      "clause": "4"
+    },
+    "late": {
+      "value": {
+        "finePercent": 10,
+        "monthlyInterestPercent": 1
+      },
+      "clause": "5"
+    },
+    "earlyExit": {
+      "value": {
+        "kind": "rents",
+        "rents": 3,
+        "proportional": false
+      },
+      "clause": "9"
+    },
+    "noticeDays": {
+      "value": 30,
+      "clause": "10"
+    }
+  }
+}

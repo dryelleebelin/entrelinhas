@@ -1,0 +1,17 @@
+{
+  "description": "Contrato de administradora com quadro resumo, fiança e multa de saída em faixas conforme o mês da devolução.",
+  "expected": {
+    "termMonths": { "value": 30, "clause": "2" },
+    "startDate": { "value": "2025-06-20", "clause": "2" },
+    "rentCents": { "value": 320000, "clause": "3" },
+    "dueDay": { "value": 20, "clause": "3" },
+    "adjustment": { "value": { "index": "IGP-M", "everyMonths": 12, "capPercent": null }, "clause": "3" },
+    "late": { "value": { "finePercent": 10, "monthlyInterestPercent": 1 }, "clause": "5" },
+    "earlyExit": {
+      "value": null,
+      "clause": "7",
+      "why": "multa em faixas: 3, 2 ou 1 aluguel conforme o mês da devolução"
+    },
+    "noticeDays": { "value": 30, "clause": "8" }
+  }
+}
