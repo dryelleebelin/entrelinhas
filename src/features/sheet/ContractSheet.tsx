@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { highlightSegments, type KeyedRange, type Paragraph } from "@/domain/text/paragraphs";
 import styles from "./ContractSheet.module.css";
 
@@ -21,7 +22,22 @@ export function firstLitClause(paragraphs: Paragraph[], ranges: KeyedRange[], li
   );
 }
 
-export function ContractSheet({ title, paragraphs, ranges, litRules, note }: Props) {
+/** A régua muda a conta, não a folha: um contrato longo não pode ser refeito a cada passo dela. */
+const looksTheSame = (before: Props, after: Props) =>
+  before.title === after.title &&
+  before.paragraphs === after.paragraphs &&
+  before.ranges === after.ranges &&
+  before.litRules.join() === after.litRules.join() &&
+  before.note?.rule === after.note?.rule &&
+  before.note?.text === after.note?.text;
+
+export const ContractSheet = memo(function ContractSheet({
+  title,
+  paragraphs,
+  ranges,
+  litRules,
+  note,
+}: Props) {
   return (
     <section className={styles.sheet} aria-label="Contrato">
       <h2 className={styles.title}>{title}</h2>
@@ -52,4 +68,4 @@ export function ContractSheet({ title, paragraphs, ranges, litRules, note }: Pro
       })}
     </section>
   );
-}
+}, looksTheSame);
