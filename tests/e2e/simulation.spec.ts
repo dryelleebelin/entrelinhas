@@ -26,7 +26,8 @@ test("cada pergunta mostra a conta e acende as cláusulas que a geraram", async 
   expect(await litClauses(page)).toEqual(["2.", "4."]);
 
   await question(page, "E se o IPCA subir?").click();
-  await expect(headline(page)).toContainText("o aluguel passa a R$ 2.508,00.");
+  await page.getByRole("slider").press("End");
+  await expect(headline(page)).toHaveText("Com IPCA de 12%, o aluguel passa a R$ 2.688,00.");
   expect(await litClauses(page)).toEqual(["2.", "3."]);
 });
 
@@ -60,6 +61,32 @@ test("a conferência vale para a regra e continua ao trocar de pergunta", async 
   await expect(question(page, "Conferi esta regra com o texto")).toBeVisible();
   await question(page, "E se eu sair antes?").click();
   await expect(question(page, "Regra conferida por você")).toBeVisible();
+});
+
+test("os três exemplos respondem às três perguntas", async ({ page }) => {
+  const example = page.getByRole("combobox", { name: "Exemplo:" });
+
+  await example.selectOption("rua-monte-azul");
+  await expect(headline(page)).toHaveText("Sair em 14 de maio de 2027 custa R$ 4.500,00.");
+  expect(await litClauses(page)).toEqual(["Cláusula 2ª.", "Cláusula 3ª.", "Cláusula 8ª."]);
+  await question(page, "E se eu atrasar?").click();
+  await expect(headline(page)).toHaveText("Pagar com 12 dias de atraso acrescenta R$ 75,60.");
+  await question(page, "E se o IGP-M subir?").click();
+  await page.getByRole("slider").press("End");
+  await expect(headline(page)).toHaveText("Com IGP-M de 12%, o aluguel passa a R$ 3.528,00.");
+
+  await example.selectOption("avenida-do-porto");
+  await expect(headline(page)).toHaveText("Sair no fim de outubro de 2027 custa R$ 1.600,00.");
+  await expect(page.getByText("O contrato já calcula de forma proporcional.")).toBeVisible();
+  await question(page, "E se o IPCA subir?").click();
+  await page.getByRole("slider").press("End");
+  await expect(headline(page)).toHaveText("Com IPCA de 12%, o aluguel passa a R$ 1.344,00.");
+  await expect(page.getByText("O índice passou do teto, então o reajuste para em 5%.")).toBeVisible();
+});
+
+test("o reajuste mostra a origem do índice ou avisa que não conseguiu consultar", async ({ page }) => {
+  await question(page, "E se o IPCA subir?").click();
+  await expect(page.getByText(/segundo o Banco Central|Não conseguimos consultar o IPCA/)).toBeVisible();
 });
 
 test("a nota da lei só aparece na saída antecipada", async ({ page }) => {

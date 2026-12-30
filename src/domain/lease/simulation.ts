@@ -10,7 +10,7 @@ export type Blocked = {
 
 export type Explained = {
   ok: true;
-  /** Números das cláusulas que entraram na conta, sem repetir. */
+  /** Números das cláusulas que entraram na conta, sem repetir e em ordem. */
   clauses: string[];
   usedRules: RuleKey[];
   formula: string;
@@ -60,7 +60,7 @@ export function readRules<Key extends RuleKey>(
 
 export function clauseNumbers(rules: LeaseRules, keys: readonly RuleKey[]): string[] {
   const numbers = keys.map((key) => rules[key].number).filter((number) => number !== null);
-  return [...new Set(numbers)];
+  return [...new Set(numbers)].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
 }
 
 /** Mantém o valor inteiro e dentro do intervalo da simulação. */

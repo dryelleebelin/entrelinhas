@@ -1,0 +1,70 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: 24px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 8px 28px;
+}
+
+.name {
+  font:
+    600 24px/44px var(--font-title),
+    serif;
+}
+
+.example {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.example select {
+  height: 44px;
+  max-width: 100%;
+  padding: 0 24px 0 4px;
+  appearance: none;
+  border: 0;
+  border-radius: 5px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E")
+    right 5px center / 12px 8px no-repeat;
+  field-sizing: content;
+  text-decoration: underline;
+  text-decoration-color: #ffffff8c;
+  text-overflow: ellipsis;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+.example select:hover {
+  text-decoration-color: var(--white);
+}
+
+.example option {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+@media (max-width: 800px) {
+  .header {
+    padding: 4px 18px 8px;
+  }
+}
+
+/* No celular o rótulo some da vista, mas continua no nome do campo. */
+@media (max-width: 480px) {
+  .example > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .example select {
+    padding-left: 0;
+  }
+}

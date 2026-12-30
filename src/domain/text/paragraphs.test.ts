@@ -11,6 +11,14 @@ describe("splitParagraphs", () => {
     ]);
   });
 
+  test.each([
+    ["Cláusula 1ª. O locador entrega a casa.", "Cláusula 1ª."],
+    ["CLÁUSULA TERCEIRA – O prazo é de um ano.", "CLÁUSULA TERCEIRA –"],
+    ["2) O aluguel é de R$ 900,00.", "2)"],
+  ])("reconhece a numeração de %j", (text, label) => {
+    expect(splitParagraphs(text)).toMatchObject([{ label }]);
+  });
+
   test("não confunde um valor no começo da linha com número de cláusula", () => {
     expect(splitParagraphs("30 meses de prazo.")).toEqual([
       { label: null, text: "30 meses de prazo.", start: 0 },

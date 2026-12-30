@@ -1,15 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { IndexRate } from "@/domain/indexes/accumulated";
+import type { LeaseContract } from "@/domain/lease/contract";
 import type { RuleKey } from "@/domain/lease/types";
 import { findExcerpt } from "@/domain/text/excerpts";
 import { splitParagraphs, type KeyedRange } from "@/domain/text/paragraphs";
 import { clauseId, ContractSheet, firstLitClause, type SheetNote } from "@/features/sheet/ContractSheet";
 import { Announcer } from "./Announcer";
-import type { SimulationContract } from "./contract";
 import {
   describeQuestion,
-  INITIAL_VALUES,
+  initialValues,
   QUESTIONS,
   questionTitle,
   rangeFor,
@@ -18,14 +19,14 @@ import {
 import { RangeField } from "./RangeField";
 import styles from "./Simulation.module.css";
 
-function locateRules({ text, rules }: SimulationContract): KeyedRange[] {
+function locateRules({ text, rules }: LeaseContract): KeyedRange[] {
   return Object.entries(rules).flatMap(([key, { excerpt }]) => {
     const range = excerpt === null ? null : findExcerpt(text, excerpt);
     return range === null ? [] : [{ ...range, key }];
   });
 }
 
-function lawNote({ rules }: SimulationContract): SheetNote | null {
+function lawNote({ rules }: LeaseContract): SheetNote | null {
   if (rules.earlyExit.value === null) return null;
   const law =
     "A Lei do Inquilinato (art. 4º) manda calcular essa multa de forma proporcional ao tempo cumprido.";
@@ -35,18 +36,24 @@ function lawNote({ rules }: SimulationContract): SheetNote | null {
   };
 }
 
-export function Simulation({ contract }: { contract: SimulationContract }) {
+type Props = {
+  contract: LeaseContract;
+  /** Acumulado do índice deste contrato, ou `null` se não foi possível consultar. */
+  rate: IndexRate | null;
+};
+
+export function Simulation({ contract, rate }: Props) {
   const { rules, text } = contract;
   const [question, setQuestion] = useState<QuestionKey>("exit");
-  const [values, setValues] = useState(INITIAL_VALUES);
+  const [values, setValues] = useState(() => initialValues(rules, rate));
   const [confirmed, setConfirmed] = useState<ReadonlySet<RuleKey>>(new Set());
 
   const paragraphs = useMemo(() => splitParagraphs(text), [text]);
   const ranges = useMemo(() => locateRules(contract), [contract]);
 
-  const settings = rangeFor(question, rules);
+  const settings = rangeFor(question, rules, rate);
   const value = Math.min(settings.max, Math.max(settings.min, values[question]));
-  const view = describeQuestion(question, rules, value);
+  const view = describeQuestion(question, rules, value, rate);
   const litRules = view.ok ? view.litRules : [];
   const target = firstLitClause(paragraphs, ranges, litRules);
 
@@ -107,6 +114,7 @@ export function Simulation({ contract }: { contract: SimulationContract }) {
               <p>
                 {view.source} <span className={styles.formula}>{view.formula}</span> {view.formulaNote}
               </p>
+              {view.sourceNote && <p className={styles.sourceNote}>{view.sourceNote}</p>}
               <div className={styles.actions}>
                 <button type="button" onClick={() => toggleConfirmed(view.usedRules, isConfirmed)}>
                   {isConfirmed ? "Regra conferida por você" : "Conferi esta regra com o texto"}

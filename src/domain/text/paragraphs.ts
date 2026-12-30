@@ -1,7 +1,7 @@
 import type { TextRange } from "./excerpts";
 
 export type Paragraph = {
-  /** Número como está no contrato, com a pontuação: "1." ou "10.2". */
+  /** Número como está no contrato, com a pontuação: "1.", "10.2" ou "Cláusula 3ª.". */
   label: string | null;
   text: string;
   /** Posição de `text` no contrato inteiro. */
@@ -11,7 +11,7 @@ export type Paragraph = {
 export type KeyedRange = TextRange & { key: string };
 export type Segment = { text: string; keys: string[] };
 
-const NUMBERED = /^(\d+(?:[.)]|(?:\.\d+)+[.)]?))\s+/;
+const NUMBERED = /^(cl[áa]usula\s+[\p{L}\d]+(?:\s*[.:–—-])?|\d+(?:[.)]|(?:\.\d+)+[.)]?))\s+/iu;
 
 export function splitParagraphs(contract: string): Paragraph[] {
   return [...contract.matchAll(/[^\n]+/g)].flatMap((line) => {

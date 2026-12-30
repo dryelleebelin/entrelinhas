@@ -104,3 +104,8 @@ test("dia de vencimento e aviso são validados como as outras regras", () => {
   expect(isUsable(rules, "dueDay")).toBe(false);
   expect(isUsable(rules, "noticeDays")).toBe(false);
 });
+
+test("as cláusulas são citadas na ordem do contrato, não na ordem da conta", () => {
+  const rules = { termMonths: clause(36, "10"), rentCents: clause(100_000, "4"), earlyExit: fixedPenalty };
+  expect(exit(rules)).toMatchObject({ clauses: ["5", "10"] });
+});

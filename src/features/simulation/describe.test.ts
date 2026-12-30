@@ -124,6 +124,22 @@ describe("reajuste", () => {
     });
   });
 
+  test("mostra a origem e a data do índice", () => {
+    const rate = { percent: 4.82, throughMonth: "2026-11-01", fetchedOn: "2026-12-30" };
+    expect(plain(describeAdjustment(referenceRules, 4.82, rate))).toMatchObject({
+      headline: "Com IPCA de 4,82%, o aluguel passa a R$ 2.515,68.",
+      sourceNote:
+        "O IPCA acumulado em 12 meses até novembro de 2026 é de 4,82%, segundo o Banco Central. Consulta em 30 de dezembro de 2026.",
+    });
+  });
+
+  test("sem o índice, avisa que o valor da régua é só um ponto de partida", () => {
+    expect(describeAdjustment(referenceRules, 4.5)).toMatchObject({
+      sourceNote: "Não conseguimos consultar o IPCA agora. Use a régua para testar um valor.",
+    });
+    expect(describeAdjustment(withRule({ index: "other" }), 4.5)).toMatchObject({ sourceNote: null });
+  });
+
   test("explica o teto antes e depois de ele valer", () => {
     expect(describeAdjustment(withRule({ capPercent: 6 }), 4)).toMatchObject({
       suggestion: "O contrato limita cada reajuste a 6%.",

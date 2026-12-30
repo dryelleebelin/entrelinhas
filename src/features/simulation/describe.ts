@@ -1,3 +1,4 @@
+import type { IndexRate } from "@/domain/indexes/accumulated";
 import { simulateAdjustment } from "@/domain/lease/adjustment";
 import { exitDate } from "@/domain/lease/dates";
 import { simulateExit } from "@/domain/lease/exit";
@@ -5,7 +6,7 @@ import { simulateLate } from "@/domain/lease/late";
 import { formatCents } from "@/domain/lease/money";
 import { isUsable, type Blocked } from "@/domain/lease/simulation";
 import { countOf, formatDay, formatMonth, formatPercent, listClauses } from "@/domain/lease/text";
-import type { LeaseRules, RuleKey } from "@/domain/lease/types";
+import type { LeaseRules, PriceIndex, RuleKey } from "@/domain/lease/types";
 
 export type Amount = { label: string; value: string };
 
@@ -19,6 +20,8 @@ export type AnswerView = {
   source: string;
   formula: string;
   formulaNote: string | null;
+  /** De onde vem um dado que não está no contrato. */
+  sourceNote: string | null;
   /** Regras que entram na conta: são elas que a pessoa confere. */
   usedRules: RuleKey[];
   /** Regras acesas no contrato, incluindo as que só dão contexto. */
@@ -107,6 +110,7 @@ export function describeExit(rules: LeaseRules, months: number): QuestionView {
     formulaNote: result.alreadyProportional
       ? null
       : "É a conta adotada por este site, porque o art. 4º não traz a fórmula.",
+    sourceNote: null,
     usedRules: result.usedRules,
     litRules: [...result.usedRules, "noticeDays"],
   };
@@ -138,12 +142,23 @@ export function describeLate(rules: LeaseRules, days: number): QuestionView {
     source: `Regra lida ${listClauses(result.clauses)}:`,
     formula: result.formula,
     formulaNote: null,
+    sourceNote: null,
     usedRules: result.usedRules,
     litRules: result.usedRules,
   };
 }
 
-export function describeAdjustment(rules: LeaseRules, percent: number): QuestionView {
+function describeRate(index: PriceIndex, rate: IndexRate | null): string | null {
+  if (index === "other") return null;
+  if (rate === null) return `Não conseguimos consultar o ${index} agora. Use a régua para testar um valor.`;
+  return `O ${index} acumulado em 12 meses até ${formatMonth(rate.throughMonth)} é de ${formatPercent(rate.percent)}, segundo o Banco Central. Consulta em ${formatDay(rate.fetchedOn)}.`;
+}
+
+export function describeAdjustment(
+  rules: LeaseRules,
+  percent: number,
+  rate: IndexRate | null = null,
+): QuestionView {
   const result = simulateAdjustment(rules, percent);
   if (!result.ok) {
     return describeBlocked(result, {
@@ -173,6 +188,7 @@ export function describeAdjustment(rules: LeaseRules, percent: number): Question
     source: `Regra lida ${listClauses(result.clauses)}:`,
     formula: result.formula,
     formulaNote: result.firstDate === null ? null : `a partir de ${formatMonth(result.firstDate)}`,
+    sourceNote: describeRate(rule.index, rate),
     usedRules: result.usedRules,
     litRules: result.usedRules,
   };

@@ -23,3 +23,6 @@ blob-report/
 Thumbs.db
 *.log
 .vercel/
+
+# banco local
+.data/
