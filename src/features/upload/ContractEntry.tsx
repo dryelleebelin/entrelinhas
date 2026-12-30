@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type DragEvent } from "react";
+import { useRef, useState, useSyncExternalStore, type DragEvent } from "react";
 import { checkContractText } from "@/domain/text/contract-text";
 import { joinWrappedLines } from "@/domain/text/wrapped-lines";
 import sheet from "@/features/sheet/ContractSheet.module.css";
@@ -9,20 +9,31 @@ import { PROBLEMS, type EntryProblem } from "./messages";
 import { readPdf } from "./read-pdf";
 
 type Props = {
+  /** Texto de volta para edição, quando a pessoa retorna à folha. */
+  initialText: string;
   /** Recebe o texto já conferido, com cada parágrafo em uma linha. */
   onSubmit: (text: string) => void;
 };
 
 const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes("Files");
 
-export function ContractEntry({ onSubmit }: Props) {
-  const [text, setText] = useState("");
+/** `false` até o React assumir a página: antes disso, um clique se perderia. */
+const useIsReady = () =>
+  useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+
+export function ContractEntry({ initialText, onSubmit }: Props) {
+  const isReady = useIsReady();
   const [isOpening, setIsOpening] = useState(false);
   const [problem, setProblem] = useState<EntryProblem | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
   const fileInput = useRef<HTMLInputElement>(null);
+  // O próprio campo guarda o texto: o que foi colado durante o carregamento não se perde.
   const textField = useRef<HTMLTextAreaElement>(null);
 
   async function openPdf(file: File | undefined) {
@@ -32,7 +43,7 @@ export function ContractEntry({ onSubmit }: Props) {
     setFileName(null);
     const result = await readPdf(file);
     if (result.ok) {
-      setText(result.text);
+      if (textField.current) textField.current.value = result.text;
       setFileName(file.name);
     } else {
       setProblem(result.reason);
@@ -41,6 +52,7 @@ export function ContractEntry({ onSubmit }: Props) {
   }
 
   function submit() {
+    const text = textField.current?.value ?? "";
     const check = checkContractText(text);
     if (check.ok) {
       onSubmit(joinWrappedLines(text));
@@ -78,7 +90,8 @@ export function ContractEntry({ onSubmit }: Props) {
           <button
             type="button"
             className={styles.secondary}
-            disabled={isOpening}
+            disabled={!isReady || isOpening}
+            data-busy={isOpening || undefined}
             onClick={() => fileInput.current?.click()}
           >
             {isOpening ? "Lendo o PDF" : "Escolher PDF"}
@@ -108,10 +121,9 @@ export function ContractEntry({ onSubmit }: Props) {
           aria-invalid={problem !== null}
           placeholder="Cole aqui o texto do contrato"
           spellCheck={false}
-          value={text}
+          defaultValue={initialText}
           readOnly={isOpening}
-          onChange={(event) => {
-            setText(event.target.value);
+          onChange={() => {
             setProblem(null);
             setFileName(null);
           }}
@@ -131,7 +143,13 @@ export function ContractEntry({ onSubmit }: Props) {
             virar texto e não fica guardado.
           </p>
         </div>
-        <button type="button" className={styles.primary} disabled={isOpening} onClick={submit}>
+        <button
+          type="button"
+          className={styles.primary}
+          disabled={!isReady || isOpening}
+          data-busy={isOpening || undefined}
+          onClick={submit}
+        >
           Ler o contrato
         </button>
       </div>

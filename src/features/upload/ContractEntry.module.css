@@ -86,10 +86,14 @@
 
 .primary:disabled,
 .secondary:disabled {
+  cursor: progress;
+}
+
+.primary[data-busy],
+.secondary[data-busy] {
   border-color: #ffffff8c;
   background: none;
   color: var(--white);
-  cursor: progress;
 }
 
 .field {
