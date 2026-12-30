@@ -13,6 +13,10 @@ export type Segment = { text: string; keys: string[] };
 
 const NUMBERED = /^(cl[áa]usula\s+[\p{L}\d]+(?:\s*[.:–—-])?|\d+(?:[.)]|(?:\.\d+)+[.)]?))\s+/iu;
 
+export function startsClause(line: string): boolean {
+  return NUMBERED.test(line);
+}
+
 export function splitParagraphs(contract: string): Paragraph[] {
   return [...contract.matchAll(/[^\n]+/g)].flatMap((line) => {
     const text = line[0].trim();
