@@ -9,6 +9,8 @@ export type Sentence = {
   end: number;
   /** Número da cláusula em que a frase está: "5", "3.1" ou `null`. */
   number: string | null;
+  /** Linha do contrato em que a frase está. */
+  line: number;
   /** Título da cláusula ou da seção, em minúsculas e sem acento, ou vazio. */
   heading: string;
 };
@@ -42,7 +44,7 @@ export function clauseNumber(label: string): string | null {
   const words =
     fold(label)
       .match(/[a-z]+/g)
-      ?.slice(1) ?? [];
+      ?.filter((word) => word !== "clausula") ?? [];
   const ordinal = words.reduce((sum, word) => sum + (ORDINALS[word] ?? 0), 0);
   if (ordinal > 0) return String(ordinal);
   const [first = ""] = words;
@@ -71,6 +73,8 @@ const cleanHeading = (text: string) =>
     .replace(/[^a-z]+/g, " ")
     .trim();
 
+const CONTRACT_NAME = /^(?:contrato|termo|instrumento|ajuste|combinado|locacao|quadro)\b/;
+
 /** "DO PRAZO" ou "2. Prazo", sozinhos na linha. */
 function isHeadingLine(text: string, hasLabel: boolean): boolean {
   if (/\d/.test(text) || countWords(text) > MAX_HEADING_WORDS || !/\p{L}/u.test(text)) return false;
@@ -79,6 +83,8 @@ function isHeadingLine(text: string, hasLabel: boolean): boolean {
 
 /** Título no começo do texto: "Da duração. O contrato…", "DO ALUGUEL: O valor…" ou "Atraso - multa…". */
 function inlineHeading(text: string, hasLabel: boolean): { heading: string; length: number } | null {
+  const inParentheses = /^\(([\p{L}\s,/]{3,60})\)\s*[.:–—-]?\s+/u.exec(text);
+  if (inParentheses?.[1]) return { heading: cleanHeading(inParentheses[1]), length: inParentheses[0].length };
   const match = /^([\p{L}\s,/]{3,60}?)(\.\s+|\s*:\s+|\s+[–—-]\s+)(?=\S)/u.exec(text);
   const title = match?.[1];
   if (!match || title === undefined || countWords(title) > MAX_HEADING_WORDS) return null;
@@ -98,7 +104,7 @@ export function splitSentences(contract: string): Sentence[] {
   let sectionHeading = "";
   let clauseHeading = "";
 
-  return splitParagraphs(contract).flatMap(({ label, text, start: offset }) => {
+  return splitParagraphs(contract).flatMap(({ label, text, start: offset }, line) => {
     if (label === null && LONE_LABEL.test(text)) {
       number = clauseNumber(text);
       clauseHeading = "";
@@ -111,7 +117,8 @@ export function splitSentences(contract: string): Sentence[] {
       number = next;
     }
     if (isHeadingLine(text, label !== null)) {
-      if (label === null) sectionHeading = cleanHeading(text);
+      // O nome do contrato no topo não diz do que trata cada cláusula.
+      if (label === null) sectionHeading = CONTRACT_NAME.test(fold(text)) ? "" : cleanHeading(text);
       else clauseHeading = cleanHeading(text);
       if (label === null) clauseHeading = "";
       return [];
@@ -128,6 +135,7 @@ export function splitSentences(contract: string): Sentence[] {
       start: offset + skipped + start,
       end: offset + skipped + end,
       number,
+      line,
       heading,
     }));
   });

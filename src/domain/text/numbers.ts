@@ -62,14 +62,16 @@ const MONTHS = [
 ];
 
 const word = `(?:${Object.keys(WORDS).join("|")})\\b`;
-const inWords = `\\b${word}(?:(?:\\s+e\\s+|\\s*,\\s*|\\s+)${word})*`;
+/** O limite de palavras cobre centenas de milhares e impede que um texto repetitivo trave a busca. */
+const inWords = `\\b${word}(?:(?:\\s+e\\s+|\\s*,\\s*|\\s+)${word}){0,11}`;
 const inDigits = "(?<![\\d.,/])\\d(?:[\\d.]*\\d)?(?:,\\d+)?";
 
 /** Número em algarismos ou por extenso, com o extenso entre parênteses quando houver. */
 export const NUMBER = `(?:${inDigits}|${inWords})(?:\\s*\\([^)]*\\))?`;
 export const PERCENT = `(${NUMBER})\\s*(?:%|por cento)(\\s*\\([^)]*\\))?`;
 export const MONEY = `(?:r\\$\\s*(${NUMBER})|(${NUMBER})\\s+reais)`;
-export const DATE = `(?:(?:\\d{1,2}\\s*[ºo°]?|primeiro)\\s+de\\s+(?:${MONTHS.join("|")})\\s+de\\s+\\d{4}|(?<![\\d./-])\\d{1,2}[/.-]\\d{1,2}[/.-](?:\\d{4}|\\d{2})(?!\\d))`;
+const day = `(?:\\d{1,2}\\s*[ºo°]?|primeiro|${inWords})`;
+export const DATE = `(?:${day}\\s+de\\s+(?:${MONTHS.join("|")})\\s+de\\s+(?:\\d{4}|${inWords})|(?<![\\d./-])\\d{1,2}[ºo°]?[/.-]\\d{1,2}[/.-](?:\\d{4}|\\d{2})(?!\\d))`;
 export const MONTH_NAME = `(?:${MONTHS.join("|")})`;
 
 /** Minúsculas sem acento, com o mesmo tamanho do original: as posições continuam valendo. */
@@ -124,17 +126,23 @@ export function parseQuantity(text: string): number | null {
   return value;
 }
 
+const dayOrYear = (text: string) =>
+  text === "primeiro" ? 1 : /^\d/.test(text) ? Number(text) : parseWords(text);
+
 /** Data de um texto já passado por `fold`, no formato AAAA-MM-DD. */
 export function parseDate(text: string): string | null {
-  const written = /^(\d{1,2}|primeiro)\s*[ºo°]?\s+de\s+([a-z]+)\s+de\s+(\d{4})$/.exec(text);
-  const numeric = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})$/.exec(text);
-  const [, day, month, year] = written ?? numeric ?? [];
-  if (day === undefined || month === undefined || year === undefined) return null;
+  const written = /^(\d{1,2}(?=\s*[ºo°]?\s)|[a-z\s]+?)(?:(?<=\d)\s*[ºo°])?\s+de\s+([a-z]+)\s+de\s+(.+)$/.exec(
+    text,
+  );
+  const numeric = /^(\d{1,2})[ºo°]?[/.-](\d{1,2})[/.-](\d{4}|\d{2})$/.exec(text);
+  const [, dayText, month, yearText] = written ?? numeric ?? [];
+  if (dayText === undefined || month === undefined || yearText === undefined) return null;
   const monthNumber = written ? MONTHS.indexOf(month) + 1 : Number(month);
-  const dayNumber = day === "primeiro" ? 1 : Number(day);
+  const year = dayOrYear(yearText);
   // "10/02/27" é 2027: contrato de aluguel não vem do século passado.
-  const fullYear = year.length === 2 ? `20${year}` : year;
-  const date = `${fullYear}-${String(monthNumber).padStart(2, "0")}-${String(dayNumber).padStart(2, "0")}`;
+  const fullYear = year !== null && yearText.length === 2 ? 2000 + year : year;
+  const pad = (value: number | null) => String(value).padStart(2, "0");
+  const date = `${fullYear}-${pad(monthNumber)}-${pad(dayOrYear(dayText))}`;
   return isIsoDate(date) ? date : null;
 }
 

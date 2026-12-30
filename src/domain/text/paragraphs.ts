@@ -11,9 +11,20 @@ export type Paragraph = {
 export type KeyedRange = TextRange & { key: string };
 export type Segment = { text: string; keys: string[] };
 
-/** O segundo termo cobre "Cláusula Décima Segunda". */
-const NUMBERED =
-  /^(cl[áa]usula\s+[\p{L}\d]+(?:\s+(?:primeira|segunda|terceira|quarta|quinta|sexta|s[ée]tima|oitava|nona))?(?:\s*[.:–—-])?|\d+[ªº]?(?:[.)]|(?:\.\d+)+[.)]?))\s+/iu;
+const ORDINAL = "(?:primeir|segund|terceir|quart|quint|sext|s[ée]tim|oitav|non)a";
+const TENS = "(?:d[ée]cim|vig[ée]sim|trig[ée]sim)a";
+const LABELS = [
+  // "Cláusula 3ª.", "CLÁUSULA II -" e "Cláusula Décima Segunda"
+  `cl[áa]usula\\s+[\\p{L}\\d]+(?:\\s+${ORDINAL})?(?:\\s*[.:–—-])?`,
+  // "Art. 2º -" e "Item 2."; sem pontuação, é só uma citação no meio do texto
+  "(?:art(?:igo)?\\.?|item)\\s*\\d+(?:\\.\\d+)*\\s*[ºo°ª]?\\s*[.:–—-]",
+  // "Primeira." e "Décima segunda –"
+  `(?:${TENS}(?:\\s+${ORDINAL})?|${ORDINAL})\\s*[.:–—-]`,
+  // "3.", "3ª)", "10.2" e "2 -"
+  "\\d+[ªº]?(?:[.)]|(?:\\.\\d+)+[.)]?)",
+  "\\d{1,2}[ªº]?\\s+[–—-]",
+];
+const NUMBERED = new RegExp(`^(${LABELS.join("|")})\\s+`, "iu");
 
 export function startsClause(line: string): boolean {
   return NUMBERED.test(line);

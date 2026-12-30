@@ -458,3 +458,223 @@ describe("frases que confundiam o leitor", () => {
     });
   });
 });
+
+const summary = (rules: ReturnType<typeof read>) =>
+  Object.fromEntries(
+    Object.entries(rules)
+      .filter(([, { value }]) => value !== null)
+      .map(([key, { value }]) => [key, value]),
+  );
+
+describe("vocabulário de outros modelos de contrato", () => {
+  test.each([
+    [
+      "O prazo da presente locação é de 30 meses, a iniciar-se em 01/02/2027 e a terminar em 31/07/2029.",
+      30,
+      "2027-02-01",
+    ],
+    [
+      "Vigorará o ajuste de 1º de maio de 2027 a 31 de outubro de 2029, perfazendo 30 meses.",
+      30,
+      "2027-05-01",
+    ],
+    [
+      "A locação perdurará por 24 meses e terá por marco inicial o dia 22 de março de 2027.",
+      24,
+      "2027-03-22",
+    ],
+    [
+      "O contrato começa no dia primeiro de agosto de dois mil e vinte e sete e dura trinta e seis meses.",
+      36,
+      "2027-08-01",
+    ],
+    ["A locação vigorará do dia 10 de março de 2027 até o dia 9 de março de 2028.", 12, "2027-03-10"],
+    [
+      "O inquilino usará a casa por um ano e meio, contado da entrega das chaves, em 1º/03/2027.",
+      18,
+      "2027-03-01",
+    ],
+    ["O aluguel vale por 1 (um) ano, entre 10/02/2027 e 09/02/2028.", 12, "2027-02-10"],
+  ])("prazo e início: %s", (line, months, date) => {
+    const rules = read(`1. ${line}`);
+    expect([rules.termMonths.value, rules.startDate.value]).toEqual([months, date]);
+  });
+
+  test("datas que não fecham meses inteiros não viram prazo", () => {
+    expect(read("1. A locação vigorará de 10/03/2027 a 25/08/2028.").termMonths.value).toBeNull();
+  });
+
+  test.each([
+    [
+      "A contraprestação mensal é de R$ 7.800,00 (sete mil e oitocentos reais), exigível no dia 18 de cada mês.",
+      780_000,
+      18,
+    ],
+    ["O LOCATÁRIO pagará mensalmente ao LOCADOR a importância de R$ 950,00, até o dia 10.", 95_000, 10],
+    [
+      "Todo mês os moradores pagam, juntos, R$ 1.340,00 à dona do imóvel. O pagamento cai no dia 12.",
+      134_000,
+      12,
+    ],
+    ["Ela vai pagar 890 reais de aluguel todo mês, no dia 8.", 89_000, 8],
+    ["O locatário pagará R$ 2.640,00 mensais até o 5º dia de cada mês.", 264_000, 5],
+    ["A remuneração mensal da locação é de R$ 2.990,00, com pagamento até o dia 25.", 299_000, 25],
+    ["Valor do aluguel: R$ 1.200,00, vencível todo dia 7.", 120_000, 7],
+  ])("aluguel: %s", (line, cents, day) => {
+    const rules = read(
+      `2. ${line}`,
+      "3. Há bônus de R$ 110,00 por mês para o pagamento recebido até o dia 4.",
+    );
+    expect([rules.rentCents.value, rules.dueDay.value]).toEqual([cents, day]);
+  });
+
+  test("condomínio e IPTU mensais não são o aluguel", () => {
+    expect(
+      read("4. O locatário pagará o condomínio, de R$ 300,00 mensais, e o IPTU, de R$ 90,00 por mês.")
+        .rentCents,
+    ).toEqual(absent);
+  });
+
+  test.each([
+    [
+      "O valor será revisto a cada período de doze meses pelo IGP-M, ficando convencionado o teto de 7% ao ano.",
+      "IGP-M",
+      7,
+    ],
+    [
+      "De doze em doze meses, corrigir-se-á o aluguel pelo IVAR, não podendo o acréscimo ultrapassar 8% por correção.",
+      "other",
+      8,
+    ],
+    [
+      "A cada ano completo, essa quantia será recomposta segundo o Índice Geral de Preços – Mercado.",
+      "IGP-M",
+      null,
+    ],
+    [
+      "A cada doze meses, o aluguel acompanhará a variação do Índice Nacional de Preços ao Consumidor Amplo.",
+      "IPCA",
+      null,
+    ],
+  ])("reajuste: %s", (line, index, capPercent) => {
+    expect(read(`4. ${line}`).adjustment.value).toEqual({ index, everyMonths: 12, capPercent });
+  });
+
+  test.each([
+    ["Pagamento depois do dia 10 leva multa de 2% e mais 1% de juros por mês de atraso.", 2, 1],
+    [
+      "Em caso de mora, a dívida será majorada em 10%, a título de multa, contando-se juros de 1% por mês.",
+      10,
+      1,
+    ],
+    [
+      "Pela demora no pagamento, o ocupante deverá multa de dez por cento e juros de um por cento ao mês.",
+      10,
+      1,
+    ],
+    ["Se passar do dia, a inquilina paga 5% a mais de multa. O dono não vai cobrar juros.", 5, 0],
+    ["Passado o vencimento, somam-se à dívida multa de 8% e juros moratórios de 1% a.m.", 8, 1],
+  ])("atraso: %s", (line, finePercent, monthlyInterestPercent) => {
+    expect(read(`5. ${line}`).late.value).toEqual({ finePercent, monthlyInterestPercent });
+  });
+
+  test.each([
+    [
+      "Querendo mudar-se antes de completados os 24 meses, arcará com multa de dois aluguéis. Parágrafo primeiro. A multa será cobrada apenas na parte correspondente ao tempo que restar.",
+      2,
+      true,
+    ],
+    [
+      "Saindo o ocupante antes de vencidos os 36 meses, deverá à proprietária o valor de três aluguéis. Esse valor diminuirá na mesma medida em que o contrato tiver sido cumprido.",
+      3,
+      true,
+    ],
+    [
+      "A entrega das chaves pela inquilina antes de 31 de outubro de 2029 implicará quantia igual a dois meses de aluguel, a título de cláusula penal.",
+      2,
+      false,
+    ],
+    [
+      "O inquilino pode encerrar a locação antes de completados os dois anos, com penalidade de quatro aluguéis, abatida na proporção do período cumprido.",
+      4,
+      true,
+    ],
+    [
+      "A parte que infringir qualquer cláusula ou devolver o imóvel antes do prazo incorrerá em multa de 3 aluguéis.",
+      3,
+      false,
+    ],
+    ["Desocupando o imóvel antes do prazo, o locatário pagará multa de um aluguel e meio.", 1.5, false],
+  ])("saída: %s", (line, rents, proportional) => {
+    expect(read(`7. ${line}`).earlyExit.value).toEqual({ kind: "rents", rents, proportional });
+  });
+
+  test("porcentagem de um aluguel não vira um aluguel", () => {
+    expect(read("7. Quem sair antes do prazo pagará multa de 50% de um aluguel.").earlyExit).toMatchObject({
+      value: null,
+      number: "7",
+    });
+  });
+
+  test.each([
+    ["O locatário fará o pedido de desocupação em formulário próprio, 35 dias antes da mudança.", 35],
+    ["A desistência será informada à Locadora 30 dias antes da entrega das chaves.", 30],
+    [
+      "O ocupante dará notícia de sua saída à proprietária, por carta, com sessenta dias de antecedência.",
+      60,
+    ],
+    ["A inquilina pré-avisará o senhorio de sua saída com prazo não inferior a 30 (trinta) dias.", 30],
+    [
+      "A LOCATÁRIA enviará à LOCADORA comunicação escrita de sua retirada, observada a antecedência mínima de 90 dias.",
+      90,
+    ],
+  ])("aviso: %s", (line, days) => {
+    expect(read(`8. ${line}`).noticeDays.value).toBe(days);
+  });
+
+  test("aviso de quem é dono não é aviso de saída", () => {
+    const rules = read(
+      "1. Para retomar o imóvel ao final do contrato, o senhorio notificará o inquilino com 30 dias de antecedência.",
+      "2. A dona do imóvel dirá aos moradores, até 90 dias antes do fim, se aceita novo contrato.",
+      "3. A proprietária poderá entrar para inspeção, combinando a visita com três dias de antecedência.",
+    );
+    expect(rules.noticeDays).toEqual(absent);
+  });
+});
+
+describe("numeração de outros modelos", () => {
+  test.each([
+    ["Art. 2º - O prazo da locação é de 12 meses.", "2"],
+    ["Item 2. O prazo da locação é de 12 meses.", "2"],
+    ["Segunda. O prazo da locação é de 12 meses.", "2"],
+    ["Décima segunda. O prazo da locação é de 12 meses.", "12"],
+    ["CLÁUSULA II - O prazo da locação é de 12 meses.", "2"],
+    ["2 - O prazo da locação é de 12 meses.", "2"],
+    ["Cláusula Segunda (Tempo). A locação dura 12 meses.", "2"],
+  ])("%s", (line, number) => {
+    expect(read(line).termMonths).toMatchObject({ value: 12, number });
+  });
+
+  test("sem numeração, a multa de uma linha não passa para a outra", () => {
+    const rules = read(
+      "Se a inquilina for embora antes de fechar os 18 meses, ela paga 1.000 reais ao dono.",
+      "Mas ela precisa falar com ele pelo menos 20 dias antes de sair.",
+      "Som alto depois das 22h dá multa de 200 reais cada vez.",
+    );
+    expect(summary(rules)).toEqual({
+      earlyExit: { kind: "fixed", amountCents: 100_000, proportional: false },
+      noticeDays: 20,
+    });
+  });
+
+  test("o nome do contrato não é título de cláusula", () => {
+    const rules = read("CONTRATO DE ALUGUEL", "A água custa R$ 80,00 por mês e é paga no dia 3.");
+    expect(summary(rules)).toEqual({});
+  });
+});
+
+test("um texto enorme só com números por extenso não trava a página", () => {
+  const start = performance.now();
+  readContract("vinte e trinta e ".repeat(3500));
+  expect(performance.now() - start).toBeLessThan(1500);
+});

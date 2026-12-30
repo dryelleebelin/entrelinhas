@@ -27,3 +27,17 @@ export function exitDate(startDate: string, monthsCompleted: number): string {
   date.setUTCDate(date.getUTCDate() - 1);
   return toIso(date);
 }
+
+/**
+ * Meses inteiros entre as datas de início e fim escritas no contrato, ou `null` se sobram dias.
+ * O fim pode ser o último dia do prazo ou o dia em que ele se completa.
+ */
+export function monthsBetween(startDate: string, endDate: string): number | null {
+  const [start, end] = [new Date(`${startDate}T00:00:00Z`), new Date(`${endDate}T00:00:00Z`)];
+  const estimate =
+    (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + end.getUTCMonth() - start.getUTCMonth();
+  const months = [estimate, estimate + 1].find(
+    (count) => count > 0 && [exitDate(startDate, count), addMonths(startDate, count)].includes(endDate),
+  );
+  return months ?? null;
+}
