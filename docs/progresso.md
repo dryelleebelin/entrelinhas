@@ -107,11 +107,11 @@ Branch: `feat/conferencia-das-regras`
 
 Branch: `test/avaliacao-da-leitura`
 
-- [ ] `test: adiciona avaliação da leitura de contratos`
-- [ ] `docs: registra resultado da avaliação`
-- [ ] Portão: tipos, lint, testes e build sem erro
-- [ ] Comparação visual com `referencia/`
-- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+- [x] `test: adiciona avaliação da leitura de contratos`
+- [x] `docs: registra resultado da avaliação`
+- [x] Portão: tipos, lint, testes e build sem erro
+- [x] Comparação visual com `referencia/`
+- [x] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
 
 ### 9. Link privado e privacidade
 
@@ -154,7 +154,7 @@ Branch: `docs/publicacao`
 - [ ] Banco na Neon
 - [ ] Projeto na Vercel
 - [ ] Chave da Claude API de um projeto separado, com limite de gasto
-- [ ] Ok para rodar a avaliação paga
+- [x] Avaliação paga: cancelada, porque o projeto não tem custo
 - [ ] Teste no celular
 
 ## Critérios de conclusão
@@ -165,7 +165,7 @@ Branch: `docs/publicacao`
 - [ ] Toda conta mostra as cláusulas, a fórmula e se a regra foi conferida.
 - [ ] Nenhum trecho inexistente no contrato é aceito como prova.
 - [ ] Limite de uso, IA fora do ar, Banco Central fora do ar e PDF sem texto têm resposta útil.
-- [ ] A avaliação atinge a meta, e o README mostra o número real, mesmo se ficar abaixo.
+- [ ] A avaliação atinge a meta, e o README mostra o número real, mesmo se ficar abaixo. **Meta não atingida: 88,8%.** Falta o README principal.
 - [ ] O contrato da pessoa não aparece em log, métrica nem banco sem ela pedir.
 
 ### Desempenho
@@ -210,3 +210,4 @@ Branch: `docs/publicacao`
 - 30/12/2026: com a aprovação da Dryelle, a leitura por IA foi trocada por um leitor em código. A mudança está descrita no começo de `docs/especificacao.md`.
 - 30/12/2026: leitor por padrões de texto no lugar da IA. Portão sem erro e 109 testes de navegador nos cinco perfis. O total caiu de 134 porque saíram as telas de envio à IA. O leitor ainda não foi medido com contratos que ele não conhece: isso é a etapa 8.
 - 30/12/2026: conferência das regras pronta, com 144 testes de navegador nos cinco perfis. Os testes acharam um defeito real: o texto colado antes de a página carregar se perdia. Corrigido, com teste.
+- 30/12/2026: avaliação pronta e gratuita. Na medição final, em 10 contratos nunca vistos, o leitor acertou 71 de 80 campos (88,8%), com 3 erros sem aviso, 2 em dinheiro: a meta de 95% não foi atingida. Os erros foram corrigidos com teste, mas a versão corrigida não tem medida em contratos inéditos. As cinco rodadas estão em `evals/README.md`.
