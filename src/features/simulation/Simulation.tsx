@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { RuleKey } from "@/domain/lease/types";
 import { findExcerpt } from "@/domain/text/excerpts";
 import { splitParagraphs, type KeyedRange } from "@/domain/text/paragraphs";
-import { ContractSheet, type SheetNote } from "@/features/sheet/ContractSheet";
+import { clauseId, ContractSheet, firstLitClause, type SheetNote } from "@/features/sheet/ContractSheet";
 import type { SimulationContract } from "./contract";
 import {
   describeQuestion,
@@ -47,6 +47,7 @@ export function Simulation({ contract }: { contract: SimulationContract }) {
   const value = Math.min(settings.max, Math.max(settings.min, values[question]));
   const view = describeQuestion(question, rules, value);
   const litRules = view.ok ? view.litRules : [];
+  const target = firstLitClause(paragraphs, ranges, litRules);
 
   function toggleConfirmed(used: RuleKey[], isConfirmed: boolean) {
     setConfirmed((current) => {
@@ -105,6 +106,11 @@ export function Simulation({ contract }: { contract: SimulationContract }) {
                 <button type="button" onClick={() => toggleConfirmed(view.usedRules, isConfirmed)}>
                   {isConfirmed ? "Regra conferida por você" : "Conferi esta regra com o texto"}
                 </button>
+                {target && (
+                  <a className={styles.shortcut} href={`#${clauseId(target)}`}>
+                    Ver no contrato
+                  </a>
+                )}
               </div>
             </div>
           </>

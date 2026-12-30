@@ -141,3 +141,43 @@
 .actions a:hover {
   text-decoration-thickness: 2px;
 }
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    grid-area: auto;
+    padding: 4px 18px 26px;
+  }
+
+  .amounts div {
+    padding: 14px;
+  }
+
+  .contract {
+    grid-area: auto;
+    margin: 0 10px;
+  }
+}
+
+@media (min-width: 801px) {
+  .actions .shortcut {
+    display: none;
+  }
+}
+
+/* Em telas estreitas a manchete mais longa ocupa três linhas. */
+@media (max-width: 380px) {
+  .headline {
+    min-height: 3.24em;
+  }
+}
+
+/* Em uma coluna larga a manchete cresce, para ocupar as duas linhas reservadas. */
+@media (min-width: 561px) and (max-width: 800px) {
+  .headline {
+    font-size: 38px;
+  }
+}

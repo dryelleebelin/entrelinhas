@@ -64,6 +64,12 @@
   }
 }
 
+@media (max-width: 800px) {
+  .sheet {
+    padding: 26px 20px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .clause,
   .marker {
