@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, useSyncExternalStore, type DragEvent } from "react";
 import { checkContractText } from "@/domain/text/contract-text";
 import { joinWrappedLines } from "@/domain/text/wrapped-lines";
@@ -140,7 +141,7 @@ export function ContractEntry({ initialText, onSubmit }: Props) {
           <h2>O que acontece com o seu contrato</h2>
           <p>
             O texto colado é lido no seu navegador e não sai dele. O PDF passa pelo nosso servidor só para
-            virar texto e não fica guardado.
+            virar texto e não fica guardado. <Link href="/privacidade">Como tratamos o contrato</Link>.
           </p>
         </div>
         <button
