@@ -1,0 +1,40 @@
+{
+  "description": "Contrato de um ano em artigos, sem reajuste, sem regra de saída antecipada e sem aviso dos moradores.",
+  "expected": {
+    "termMonths": {
+      "value": 12,
+      "clause": "2"
+    },
+    "startDate": {
+      "value": "2027-02-10",
+      "clause": "2"
+    },
+    "rentCents": {
+      "value": 134000,
+      "clause": "3"
+    },
+    "dueDay": {
+      "value": 10,
+      "clause": "3"
+    },
+    "adjustment": {
+      "value": null,
+      "clause": null
+    },
+    "late": {
+      "value": {
+        "finePercent": 2,
+        "monthlyInterestPercent": 1
+      },
+      "clause": "5"
+    },
+    "earlyExit": {
+      "value": null,
+      "clause": null
+    },
+    "noticeDays": {
+      "value": null,
+      "clause": null
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "description": "Quadro de identificação seguido de condições gerais em subitens, com vocabulário alternativo e multa proporcional.",
+  "expected": {
+    "termMonths": {
+      "value": 24,
+      "clause": "1.1"
+    },
+    "startDate": {
+      "value": "2027-01-16",
+      "clause": "1.1"
+    },
+    "rentCents": {
+      "value": 299000,
+      "clause": "5.1"
+    },
+    "dueDay": {
+      "value": 25,
+      "clause": "5.1"
+    },
+    "adjustment": {
+      "value": {
+        "index": "IGP-M",
+        "everyMonths": 12,
+        "capPercent": null
+      },
+      "clause": "5.2"
+    },
+    "late": {
+      "value": {
+        "finePercent": 8,
+        "monthlyInterestPercent": 1
+      },
+      "clause": "6.1"
+    },
+    "earlyExit": {
+      "value": {
+        "kind": "rents",
+        "rents": 4,
+        "proportional": true
+      },
+      "clause": "8.1"
+    },
+    "noticeDays": {
+      "value": 40,
+      "clause": "8.2"
+    }
+  }
+}

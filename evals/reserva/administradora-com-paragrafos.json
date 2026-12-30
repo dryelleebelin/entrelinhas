@@ -1,0 +1,48 @@
+{
+  "description": "Regras escondidas em parágrafos, reajuste com teto, juros por dia e multa proporcional explicada em parágrafo próprio.",
+  "expected": {
+    "termMonths": {
+      "value": 24,
+      "clause": "4"
+    },
+    "startDate": {
+      "value": "2027-03-22",
+      "clause": "4"
+    },
+    "rentCents": {
+      "value": 172500,
+      "clause": "2"
+    },
+    "dueDay": {
+      "value": 6,
+      "clause": "2"
+    },
+    "adjustment": {
+      "value": {
+        "index": "IGP-M",
+        "everyMonths": 12,
+        "capPercent": 7
+      },
+      "clause": "2"
+    },
+    "late": {
+      "value": {
+        "finePercent": 10,
+        "monthlyInterestPercent": 0.99
+      },
+      "clause": "3"
+    },
+    "earlyExit": {
+      "value": {
+        "kind": "rents",
+        "rents": 2,
+        "proportional": true
+      },
+      "clause": "7"
+    },
+    "noticeDays": {
+      "value": 35,
+      "clause": "7"
+    }
+  }
+}

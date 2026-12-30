@@ -1,0 +1,48 @@
+{
+  "description": "Valores, datas e percentuais inteiramente por extenso, com cláusulas ordinais e fora da ordem usual.",
+  "expected": {
+    "termMonths": {
+      "value": 36,
+      "clause": "6"
+    },
+    "startDate": {
+      "value": "2027-08-01",
+      "clause": "6"
+    },
+    "rentCents": {
+      "value": 210000,
+      "clause": "7"
+    },
+    "dueDay": {
+      "value": 15,
+      "clause": "7"
+    },
+    "adjustment": {
+      "value": {
+        "index": "IPCA",
+        "everyMonths": 12,
+        "capPercent": null
+      },
+      "clause": "9"
+    },
+    "late": {
+      "value": {
+        "finePercent": 10,
+        "monthlyInterestPercent": 1
+      },
+      "clause": "10"
+    },
+    "earlyExit": {
+      "value": {
+        "kind": "rents",
+        "rents": 3,
+        "proportional": true
+      },
+      "clause": "11"
+    },
+    "noticeDays": {
+      "value": 60,
+      "clause": "12"
+    }
+  }
+}

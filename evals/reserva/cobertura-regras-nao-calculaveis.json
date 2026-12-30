@@ -1,0 +1,40 @@
+{
+  "description": "Contrato longo em que reajuste, mora e saída antecipada existem, mas não cabem no formato.",
+  "expected": {
+    "termMonths": {
+      "value": 48,
+      "clause": "2"
+    },
+    "startDate": {
+      "value": "2027-06-15",
+      "clause": "2"
+    },
+    "rentCents": {
+      "value": 780000,
+      "clause": "4"
+    },
+    "dueDay": {
+      "value": 18,
+      "clause": "4"
+    },
+    "adjustment": {
+      "value": null,
+      "clause": "6",
+      "why": "O reajuste usa o maior de dois índices e tem piso."
+    },
+    "late": {
+      "value": null,
+      "clause": "7",
+      "why": "A multa de mora varia em faixas conforme os dias de atraso."
+    },
+    "earlyExit": {
+      "value": null,
+      "clause": "12",
+      "why": "A multa deixa de existir depois de certo mês do contrato."
+    },
+    "noticeDays": {
+      "value": 90,
+      "clause": "13"
+    }
+  }
+}

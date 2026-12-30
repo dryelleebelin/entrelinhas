@@ -1,0 +1,48 @@
+{
+  "description": "Multa de saída reduzida conforme o tempo cumprido, com linhas quebradas como em texto copiado de PDF.",
+  "expected": {
+    "termMonths": {
+      "value": 30,
+      "clause": "1"
+    },
+    "startDate": {
+      "value": "2026-05-20",
+      "clause": "1"
+    },
+    "rentCents": {
+      "value": 215000,
+      "clause": "2"
+    },
+    "dueDay": {
+      "value": 20,
+      "clause": "2"
+    },
+    "adjustment": {
+      "value": {
+        "index": "IGP-M",
+        "everyMonths": 12,
+        "capPercent": null
+      },
+      "clause": "3"
+    },
+    "late": {
+      "value": {
+        "finePercent": 5,
+        "monthlyInterestPercent": 1
+      },
+      "clause": "4"
+    },
+    "earlyExit": {
+      "value": {
+        "kind": "rents",
+        "rents": 3,
+        "proportional": true
+      },
+      "clause": "8"
+    },
+    "noticeDays": {
+      "value": 30,
+      "clause": "8"
+    }
+  }
+}

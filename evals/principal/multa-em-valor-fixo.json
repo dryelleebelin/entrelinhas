@@ -1,0 +1,48 @@
+{
+  "description": "Multa de saída em valor fixo em reais e juros de mora informados por dia.",
+  "expected": {
+    "termMonths": {
+      "value": 24,
+      "clause": "2"
+    },
+    "startDate": {
+      "value": "2026-02-01",
+      "clause": "2"
+    },
+    "rentCents": {
+      "value": 160000,
+      "clause": "3"
+    },
+    "dueDay": {
+      "value": 12,
+      "clause": "3"
+    },
+    "adjustment": {
+      "value": {
+        "index": "IPCA",
+        "everyMonths": 12,
+        "capPercent": null
+      },
+      "clause": "5"
+    },
+    "late": {
+      "value": {
+        "finePercent": 10,
+        "monthlyInterestPercent": 0.99
+      },
+      "clause": "6"
+    },
+    "earlyExit": {
+      "value": {
+        "kind": "fixed",
+        "amountCents": 450000,
+        "proportional": false
+      },
+      "clause": "10"
+    },
+    "noticeDays": {
+      "value": 45,
+      "clause": "11"
+    }
+  }
+}

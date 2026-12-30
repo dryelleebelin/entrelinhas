@@ -28,6 +28,8 @@ export default defineConfig([
       "no-restricted-imports": ["error", { patterns: [outsideDomain, leavesDomain] }],
     },
   },
+  // A avaliação é um comando de terminal: o relatório sai pelo console.
+  { files: ["evals/**/*.ts"], rules: { "no-console": "off" } },
   globalIgnores([
     ".next/**",
     "coverage/**",

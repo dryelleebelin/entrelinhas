@@ -1,0 +1,44 @@
+{
+  "description": "Sem regra de saída antecipada nem de aviso do locatário; a multa que existe é só por infração.",
+  "expected": {
+    "termMonths": {
+      "value": 12,
+      "clause": "2"
+    },
+    "startDate": {
+      "value": "2026-09-05",
+      "clause": "2"
+    },
+    "rentCents": {
+      "value": 98000,
+      "clause": "3"
+    },
+    "dueDay": {
+      "value": 5,
+      "clause": "3"
+    },
+    "adjustment": {
+      "value": {
+        "index": "other",
+        "everyMonths": 12,
+        "capPercent": null
+      },
+      "clause": "5"
+    },
+    "late": {
+      "value": {
+        "finePercent": 5,
+        "monthlyInterestPercent": 1
+      },
+      "clause": "6"
+    },
+    "earlyExit": {
+      "value": null,
+      "clause": null
+    },
+    "noticeDays": {
+      "value": null,
+      "clause": null
+    }
+  }
+}
