@@ -1,0 +1,48 @@
+{
+  "description": "Contrato em artigos com prazo em anos, reajuste com teto e juros sem multa no atraso.",
+  "expected": {
+    "termMonths": {
+      "value": 48,
+      "clause": "1"
+    },
+    "startDate": {
+      "value": "2027-05-03",
+      "clause": "1"
+    },
+    "rentCents": {
+      "value": 127500,
+      "clause": "3"
+    },
+    "dueDay": {
+      "value": 12,
+      "clause": "4"
+    },
+    "adjustment": {
+      "value": {
+        "index": "IGP-M",
+        "everyMonths": 12,
+        "capPercent": 6
+      },
+      "clause": "5"
+    },
+    "late": {
+      "value": {
+        "finePercent": 0,
+        "monthlyInterestPercent": 1
+      },
+      "clause": "6"
+    },
+    "earlyExit": {
+      "value": {
+        "kind": "rents",
+        "rents": 3,
+        "proportional": true
+      },
+      "clause": "11"
+    },
+    "noticeDays": {
+      "value": 45,
+      "clause": "10"
+    }
+  }
+}

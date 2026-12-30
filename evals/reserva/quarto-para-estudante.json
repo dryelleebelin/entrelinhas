@@ -1,0 +1,45 @@
+{
+  "description": "Locação de quarto com numeração romana e saída livre mediante aviso, sem multa de saída.",
+  "expected": {
+    "termMonths": {
+      "value": 18,
+      "clause": "2"
+    },
+    "startDate": {
+      "value": "2027-02-22",
+      "clause": "2"
+    },
+    "rentCents": {
+      "value": 69000,
+      "clause": "3"
+    },
+    "dueDay": {
+      "value": 25,
+      "clause": "4"
+    },
+    "adjustment": {
+      "value": {
+        "index": "other",
+        "everyMonths": 12,
+        "capPercent": null
+      },
+      "clause": "5"
+    },
+    "late": {
+      "value": {
+        "finePercent": 2,
+        "monthlyInterestPercent": 1
+      },
+      "clause": "6"
+    },
+    "earlyExit": {
+      "value": null,
+      "clause": null,
+      "why": "absent"
+    },
+    "noticeDays": {
+      "value": 20,
+      "clause": "8"
+    }
+  }
+}

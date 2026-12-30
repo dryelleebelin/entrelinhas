@@ -1,0 +1,48 @@
+{
+  "description": "Contrato com quadro resumo e condições gerais, reajuste com teto e multa proporcional.",
+  "expected": {
+    "termMonths": {
+      "value": 30,
+      "clause": "4"
+    },
+    "startDate": {
+      "value": "2027-04-01",
+      "clause": "4"
+    },
+    "rentCents": {
+      "value": 219500,
+      "clause": "3"
+    },
+    "dueDay": {
+      "value": 1,
+      "clause": "3"
+    },
+    "adjustment": {
+      "value": {
+        "index": "IPCA",
+        "everyMonths": 12,
+        "capPercent": 8
+      },
+      "clause": "5"
+    },
+    "late": {
+      "value": {
+        "finePercent": 10,
+        "monthlyInterestPercent": 1
+      },
+      "clause": "6"
+    },
+    "earlyExit": {
+      "value": {
+        "kind": "rents",
+        "rents": 2,
+        "proportional": true
+      },
+      "clause": "10"
+    },
+    "noticeDays": {
+      "value": 30,
+      "clause": "11"
+    }
+  }
+}
