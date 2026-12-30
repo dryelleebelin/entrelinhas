@@ -79,3 +79,11 @@
     padding-left: 0;
   }
 }
+
+/* A seta desenhada é branca e sumiria no alto contraste: volta a do sistema. */
+@media (forced-colors: active) {
+  .example select {
+    appearance: auto;
+    background-image: none;
+  }
+}

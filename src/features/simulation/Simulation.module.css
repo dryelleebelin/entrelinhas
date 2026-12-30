@@ -220,3 +220,17 @@
     font-size: 38px;
   }
 }
+
+/* No alto contraste o sistema apaga os fundos: o que era cor vira contorno. */
+@media (forced-colors: active) {
+  .questions button[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .amounts div,
+  .formula {
+    border: 1px solid;
+  }
+}

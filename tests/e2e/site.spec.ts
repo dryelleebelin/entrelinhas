@@ -70,3 +70,20 @@ test("a simulação inteira funciona só com o teclado, na ordem da tela", async
   await page.keyboard.press("End");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("60 dias");
 });
+
+test("no alto contraste do sistema, a aba escolhida, a régua e as caixas continuam visíveis", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/");
+  const background = (name: string) =>
+    page.getByRole("button", { name }).evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(await background("E se eu sair antes?")).not.toBe(await background("E se eu atrasar?"));
+
+  const borders = await page.evaluate(() =>
+    ["section[aria-label=Contrato]", "dl > div", "input[type=range]"].map(
+      (selector) => getComputedStyle(document.querySelector(selector) as Element).borderTopStyle,
+    ),
+  );
+  expect(borders).toEqual(["solid", "solid", "solid"]);
+});

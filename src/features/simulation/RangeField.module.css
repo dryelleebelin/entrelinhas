@@ -59,3 +59,11 @@
   font-weight: 500;
   color: var(--white);
 }
+
+/* No alto contraste a trilha some com os fundos, e o contorno mostra por onde a régua corre. */
+@media (forced-colors: active) {
+  .range {
+    border: 1px solid;
+    border-radius: 99px;
+  }
+}
