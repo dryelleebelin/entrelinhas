@@ -1,0 +1,23 @@
+const pad = (value: number, length: number) => String(value).padStart(length, "0");
+
+function toIso(date: Date): string {
+  return `${pad(date.getUTCFullYear(), 4)}-${pad(date.getUTCMonth() + 1, 2)}-${pad(date.getUTCDate(), 2)}`;
+}
+
+/** Soma meses a uma data AAAA-MM-DD. Se o mês de destino for mais curto, usa o último dia dele. */
+export function addMonths(isoDate: string, months: number): string {
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  const day = date.getUTCDate();
+  date.setUTCDate(1);
+  date.setUTCMonth(date.getUTCMonth() + months);
+  const lastDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
+  date.setUTCDate(Math.min(day, lastDay));
+  return toIso(date);
+}
+
+/** Último dia do contrato quando a pessoa sai depois de cumprir `monthsCompleted` meses. */
+export function exitDate(startDate: string, monthsCompleted: number): string {
+  const date = new Date(`${addMonths(startDate, monthsCompleted)}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - 1);
+  return toIso(date);
+}
