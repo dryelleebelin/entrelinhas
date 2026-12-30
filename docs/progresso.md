@@ -97,11 +97,11 @@ Branch: `feat/leitura-por-ia`
 
 Branch: `feat/conferencia-das-regras`
 
-- [ ] `feat: permite conferir e corrigir regras lidas`
-- [ ] `feat: bloqueia cálculo com regra sem comprovação`
-- [ ] Portão: tipos, lint, testes e build sem erro
-- [ ] Comparação visual com `referencia/`
-- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+- [x] `feat: permite conferir e corrigir regras lidas`
+- [x] `feat: bloqueia cálculo com regra sem comprovação`
+- [x] Portão: tipos, lint, testes e build sem erro
+- [x] Comparação visual com `referencia/`
+- [x] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
 
 ### 8. Avaliação
 
@@ -209,3 +209,4 @@ Branch: `docs/publicacao`
 - 30/12/2026: a Dryelle decidiu que o projeto não terá nenhum custo. Não haverá chamada real à Claude API nem avaliação paga, então a etapa 6 não será testada com a API e a etapa 8 não roda como foi escrita.
 - 30/12/2026: com a aprovação da Dryelle, a leitura por IA foi trocada por um leitor em código. A mudança está descrita no começo de `docs/especificacao.md`.
 - 30/12/2026: leitor por padrões de texto no lugar da IA. Portão sem erro e 109 testes de navegador nos cinco perfis. O total caiu de 134 porque saíram as telas de envio à IA. O leitor ainda não foi medido com contratos que ele não conhece: isso é a etapa 8.
+- 30/12/2026: conferência das regras pronta, com 144 testes de navegador nos cinco perfis. Os testes acharam um defeito real: o texto colado antes de a página carregar se perdia. Corrigido, com teste.
