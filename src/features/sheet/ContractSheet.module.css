@@ -84,3 +84,10 @@
     text-underline-offset: 3px;
   }
 }
+
+@media (forced-colors: active) {
+  .sheet,
+  .note {
+    border: 1px solid;
+  }
+}

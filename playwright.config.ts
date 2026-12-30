@@ -27,7 +27,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `npx tsx tests/support/database-server.ts ${databasePort}`,
+      command: `npx tsx scripts/database-server.ts ${databasePort}`,
       port: databasePort,
       reuseExistingServer: false,
       stderr: "pipe",

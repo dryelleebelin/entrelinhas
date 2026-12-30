@@ -21,8 +21,7 @@
   padding: 4px 32px 30px 40px;
 }
 
-.panel h1,
-.notice h1 {
+.panel h1 {
   max-width: 16em;
   font:
     600 clamp(28px, 3.3vw, 42px) / 1.08 var(--font-title),
@@ -31,13 +30,11 @@
   text-wrap: balance;
 }
 
-.panel h1:focus,
-.notice h1:focus {
+.panel h1:focus {
   outline: none;
 }
 
-.panel p,
-.notice p {
+.panel p {
   max-width: 52ch;
   margin-top: 14px;
   font-size: 17px;
@@ -175,16 +172,6 @@
   font-size: 15px;
 }
 
-.notice {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: 9vh 28px 60px;
-}
-
-.notice .primary {
-  margin-top: 26px;
-}
-
 .masked p {
   padding: 5px 0;
 }
@@ -221,10 +208,6 @@
 
   .saved {
     padding: 0 18px 14px;
-  }
-
-  .notice {
-    padding: 6vh 18px 48px;
   }
 }
 
