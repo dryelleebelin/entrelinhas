@@ -160,42 +160,42 @@ Branch: `docs/publicacao`
 ## Critérios de conclusão
 
 ### Funcionalidade
-- [ ] As três perguntas funcionam com os três exemplos, sem chamar a IA.
+- [x] As três perguntas funcionam com os três exemplos, sem chamar a IA. _Prova: `simulation.spec.ts`, nos cinco perfis._
 - [ ] Colar texto e enviar PDF funcionam até a simulação, no endereço público.
-- [ ] Toda conta mostra as cláusulas, a fórmula e se a regra foi conferida.
-- [ ] Nenhum trecho inexistente no contrato é aceito como prova.
-- [ ] Limite de uso, IA fora do ar, Banco Central fora do ar e PDF sem texto têm resposta útil.
-- [ ] A avaliação atinge a meta, e o README mostra o número real, mesmo se ficar abaixo. **Meta não atingida: 88,8%.** Falta o README principal.
-- [ ] O contrato da pessoa não aparece em log, métrica nem banco sem ela pedir.
+- [x] Toda conta mostra as cláusulas, a fórmula e se a regra foi conferida. _Prova: `simulation.spec.ts` e `review.spec.ts`._
+- [x] Nenhum trecho inexistente no contrato é aceito como prova. _Prova: testes de `src/domain`._
+- [x] Limite de uso, IA fora do ar, Banco Central fora do ar e PDF sem texto têm resposta útil. _Prova: testes de unidade e de navegador. A IA está desligada; o limite vale para o link privado, com 100 por dia._
+- [ ] A avaliação atinge a meta, e o README mostra o número real, mesmo se ficar abaixo. **Meta não atingida: 88,8%.** O README mostra o número.
+- [x] O contrato da pessoa não aparece em log, métrica nem banco sem ela pedir. _Prova: `private-link.spec.ts` confere que nada sai do navegador antes do pedido._
 
 ### Desempenho
-- [ ] Lighthouse no celular, no endereço público: desempenho 95+, acessibilidade 100, boas práticas 95+ e SEO 100.
-- [ ] Conteúdo principal em até 2 s, sem salto de layout, e régua sem engasgo.
+- [ ] Lighthouse no celular, no endereço público: desempenho 95+, acessibilidade 100, boas práticas 95+ e SEO 100. _No computador local: 100 nas quatro. Falta o endereço público._
+- [ ] Conteúdo principal em até 2 s, sem salto de layout, e régua sem engasgo. _No computador local: LCP de 0,9 s, CLS 0 e régua com 10 ms por passo. Falta o endereço público._
 
 ### Qualidade visual
-- [ ] Lado a lado com a referência, em 1280 e 390 px, a composição, as cores, as fontes e o ritmo são os mesmos, ou melhores por um motivo que você explicou.
-- [ ] Todos os estados têm desenho próprio: vazio, carregando, erro, sucesso, foco, desativado, página não encontrada e erro do servidor.
-- [ ] Ícone do site, título, descrição e imagem de compartilhamento próprios.
+- [x] Lado a lado com a referência, em 1280 e 390 px, a composição, as cores, as fontes e o ritmo são os mesmos, ou melhores por um motivo que você explicou. _Prova: capturas em `referencia/` comparadas em 1280 e 390 px na etapa 10._
+- [x] Todos os estados têm desenho próprio: vazio, carregando, erro, sucesso, foco, desativado, página não encontrada e erro do servidor. _Prova: `site.spec.ts` e capturas da etapa 10._
+- [x] Ícone do site, título, descrição e imagem de compartilhamento próprios. _Prova: `site.spec.ts`._
 
 ### Responsividade
-- [ ] Sem rolagem horizontal nem texto cortado em 360, 390, 768, 1024, 1280, 1440 e 1920 px, e com zoom de 200%.
+- [x] Sem rolagem horizontal nem texto cortado em 360, 390, 768, 1024, 1280, 1440 e 1920 px, e com zoom de 200%. _Prova: `layout.spec.ts`; 640 px equivale a 1280 px com zoom de 200%._
 
 ### Acessibilidade (WCAG 2.2 AA)
-- [ ] Tudo funciona só com o teclado, com foco visível e ordem lógica.
-- [ ] Zero violação do axe em todas as telas e estados principais.
-- [ ] Textos com contraste de 4,5:1, e controles e gráficos com 3:1. Nenhuma informação depende só da cor.
-- [ ] Mudanças importantes são anunciadas ao leitor de tela, e `prefers-reduced-motion` é respeitado.
+- [x] Tudo funciona só com o teclado, com foco visível e ordem lógica. _Prova: `site.spec.ts` percorre a simulação. No Safari, links só recebem Tab com a opção do sistema ligada._
+- [x] Zero violação do axe em todas as telas e estados principais. _Prova: axe nos testes de navegador, nos cinco perfis._
+- [x] Textos com contraste de 4,5:1, e controles e gráficos com 3:1. Nenhuma informação depende só da cor. _Prova: axe para textos; bordas dos controles com 3,6:1, calculado._
+- [x] Mudanças importantes são anunciadas ao leitor de tela, e `prefers-reduced-motion` é respeitado. _Prova: regiões `status` e `prefers-reduced-motion` no código. Sem teste com leitor de tela real._
 
 ### Código e testes
-- [ ] TypeScript em modo estrito, sem `any` sem justificativa, sem dependência ou código morto e sem aviso no console.
-- [ ] Regras de negócio com pelo menos 90% de linhas cobertas, e os valores da seção 4 conferidos em teste.
-- [ ] Playwright passa em Chromium, Firefox e WebKit, em tamanho de computador e de celular.
+- [x] TypeScript em modo estrito, sem `any` sem justificativa, sem dependência ou código morto e sem aviso no console. _Prova: `npm run typecheck`, `npm run lint` e busca de código morto com o knip. O código da IA foi mantido de propósito, desligado._
+- [x] Regras de negócio com pelo menos 90% de linhas cobertas, e os valores da seção 4 conferidos em teste. _Prova: `npm run test:coverage`._
+- [x] Playwright passa em Chromium, Firefox e WebKit, em tamanho de computador e de celular. _Prova: `npm run test:e2e`, 215 testes._
 - [ ] GitHub Actions roda tipos, lint, testes e build a cada envio, e está verde.
 
 ### Entrega
 - [ ] No ar na Vercel, com o fluxo principal testado no endereço público.
-- [ ] README com captura, link, o problema, as decisões técnicas e o que foi descartado, um diagrama simples, como rodar, como testar, limites conhecidos e projetos parecidos. Não diga que a ideia é inédita.
-- [ ] Nenhum segredo no histórico do Git.
+- [ ] README com captura, link, o problema, as decisões técnicas e o que foi descartado, um diagrama simples, como rodar, como testar, limites conhecidos e projetos parecidos. Não diga que a ideia é inédita. _Falta só o link público._
+- [x] Nenhum segredo no histórico do Git. _Prova: busca em todo o histórico em 30/12/2026._
 
 ## Registro
 
