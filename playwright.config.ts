@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const port = 3100;
+const port = 3417;
+// Este arquivo define as próprias larguras, então não precisa dos perfis de celular.
+const ownViewport = "**/layout.spec.ts";
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
@@ -19,13 +21,14 @@ export default defineConfig({
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
-    { name: "chromium-celular", use: { ...devices["Pixel 7"] } },
-    { name: "webkit-celular", use: { ...devices["iPhone 15"] } },
+    { name: "chromium-celular", testIgnore: ownViewport, use: { ...devices["Pixel 7"] } },
+    { name: "webkit-celular", testIgnore: ownViewport, use: { ...devices["iPhone 15"] } },
   ],
   webServer: {
     command: `npm run start -- --port ${port}`,
     url: `http://localhost:${port}`,
-    reuseExistingServer: !isCI,
+    // Nunca aproveita um servidor aberto: outro projeto na mesma porta passaria por este.
+    reuseExistingServer: false,
     stderr: "pipe",
   },
 });

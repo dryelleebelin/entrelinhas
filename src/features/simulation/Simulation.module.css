@@ -1,0 +1,183 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  align-items: stretch;
+  max-width: var(--page-max);
+  margin: 0 auto;
+}
+
+/* O tamanho dos valores acompanha a caixa, não a janela: assim eles nunca passam da borda. */
+.amountsBox {
+  container-type: inline-size;
+}
+
+/* O painel vem antes no HTML, porque é a resposta. A folha fica à esquerda só no desenho. */
+.contract {
+  display: grid;
+  grid-area: 1 / 1;
+  margin-left: 28px;
+}
+
+.panel {
+  grid-area: 1 / 2;
+  padding: 4px 32px 30px 40px;
+}
+
+.questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.questions button {
+  min-height: 44px;
+  padding: 0 17px;
+  border: 1.5px solid #ffffff8c;
+  border-radius: 99px;
+  background: none;
+  cursor: pointer;
+}
+
+.questions button:hover {
+  border-color: var(--white);
+}
+
+.questions button[aria-pressed="true"] {
+  border-color: var(--white);
+  background: var(--white);
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.headline {
+  min-height: 2.16em;
+  font:
+    600 clamp(28px, 3.3vw, 42px) / 1.08 var(--font-title),
+    serif;
+  letter-spacing: -0.015em;
+}
+
+.amounts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin: 20px 0 0;
+}
+
+.amounts div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 18px;
+  background: #ffffff1c;
+}
+
+.amounts div + div {
+  background: var(--marker);
+  color: var(--ink);
+}
+
+.amounts dt {
+  font-size: 14px;
+}
+
+.amounts dd {
+  margin: 0;
+  font:
+    600 clamp(20px, 6.6cqi, 38px) / 1.15 var(--font-title),
+    serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.suggestion {
+  max-width: 52ch;
+  min-height: 4.5em;
+  margin-top: 18px;
+  font-size: 17px;
+}
+
+.rule {
+  margin-top: 12px;
+  font-size: 15px;
+}
+
+/* Duas linhas reservadas: a página não pula ao trocar de pergunta. */
+.rule p {
+  min-height: 3.2em;
+}
+
+.formula {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 8px;
+  border-radius: 5px;
+  background: var(--blue-deep);
+  font-weight: 500;
+  line-height: 1.75;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+}
+
+.actions button,
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.actions button:hover,
+.actions a:hover {
+  text-decoration-thickness: 2px;
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    grid-area: auto;
+    padding: 4px 18px 26px;
+  }
+
+  .amounts div {
+    padding: 14px;
+  }
+
+  .contract {
+    grid-area: auto;
+    margin: 0 10px;
+  }
+}
+
+@media (min-width: 801px) {
+  .actions .shortcut {
+    display: none;
+  }
+}
+
+/* Em telas estreitas a manchete mais longa ocupa três linhas. */
+@media (max-width: 380px) {
+  .headline {
+    min-height: 3.24em;
+  }
+}
+
+/* Em uma coluna larga a manchete cresce, para ocupar as duas linhas reservadas. */
+@media (min-width: 561px) and (max-width: 800px) {
+  .headline {
+    font-size: 38px;
+  }
+}

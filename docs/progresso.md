@@ -46,15 +46,15 @@ Branch: `feat/motor-de-regras`
 
 Branch: `feat/interface-da-simulacao`
 
-- [ ] Portão extra: fidelidade à referência em 1280 e 390 px
-- [ ] Defeitos do protótipo corrigidos (seção 3), mais o singular em “1 mês que falta”
-- [ ] `feat: cria folha com cláusulas destacadas`
-- [ ] `feat: adiciona painel de simulação`
-- [ ] `feat: adapta simulação ao celular`
-- [ ] `fix(a11y): anuncia resultado da simulação`
-- [ ] Portão: tipos, lint, testes e build sem erro
-- [ ] Comparação visual com `referencia/`
-- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+- [x] Portão extra: fidelidade à referência em 1280 e 390 px
+- [x] Defeitos do protótipo corrigidos (seção 3), mais o singular em “1 mês que falta”
+- [x] `feat: cria folha com cláusulas destacadas`
+- [x] `feat: adiciona painel de simulação`
+- [x] `feat: adapta simulação ao celular`
+- [x] `fix(a11y): anuncia resultado da simulação`
+- [x] Portão: tipos, lint, testes e build sem erro
+- [x] Comparação visual com `referencia/`
+- [x] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
 
 ### 4. Banco e exemplos
 
@@ -201,3 +201,4 @@ Branch: `docs/publicacao`
 - 30/12/2026: preparação feita. O protótipo dá os mesmos valores da tabela da seção 4 nos dois tamanhos. O IPCA de 12/2025 a 11/2026, pela série 433, dá 4,8164%.
 - 30/12/2026: etapa 1 pronta. O ESLint fica na 9.39.5 porque três plugins do Next ainda não aceitam a 10. A versão 9 já aparece como sem suporte: rever quando os plugins atualizarem.
 - 30/12/2026: etapa 2 pronta, com 69 testes. A multa em aluguéis também depende da cláusula do aluguel, então a conta de saída cita as cláusulas 1, 2 e 5 (o protótipo citava só 1 e 5).
+- 30/12/2026: etapa 3 pronta: 48 testes de navegador nos cinco perfis. Os testes de navegador das etapas 1 e 2 não valiam: a porta 3100 já era de outro projeto local, e o Playwright aproveitou aquele servidor. A porta agora é 3417 e o reaproveitamento foi desligado.

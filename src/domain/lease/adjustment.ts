@@ -2,9 +2,10 @@ import { addMonths } from "./dates";
 import { divideHalfUp, SCALE, toScaled } from "./money";
 import { clauseNumbers, isUsable, readRules, type Simulation } from "./simulation";
 import { formatPercent } from "./text";
-import type { LeaseRules, RuleKey } from "./types";
+import type { Adjustment, LeaseRules, RuleKey } from "./types";
 
 export type AdjustmentResult = {
+  rule: Adjustment;
   rentCents: number;
   newRentCents: number;
   extraPerYearCents: number;
@@ -31,6 +32,7 @@ export function simulateAdjustment(rules: LeaseRules, percent: number): Simulati
   const formula = `aluguel × (1 + ${formatPercent(appliedPercent)})`;
   return {
     ok: true,
+    rule: adjustment,
     rentCents: rent,
     newRentCents,
     // O boleto sai em centavos inteiros, então o ano soma doze valores já arredondados.

@@ -1,0 +1,68 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// 640 px equivale a uma tela de 1280 px com zoom de 200%.
+const WIDTHS = [360, 390, 640, 768, 1024, 1280, 1440, 1920];
+const QUESTIONS = ["E se eu sair antes?", "E se eu atrasar?", "E se o IPCA subir?"];
+
+const measure = (page: Page) =>
+  page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    clipped: [...document.querySelectorAll("main *, header *")]
+      .filter(
+        (element) => !element.matches(".visually-hidden") && getComputedStyle(element).display !== "inline",
+      )
+      .filter((element) => element.scrollWidth > element.clientWidth + 1)
+      .map((element) => `${element.tagName} ${element.textContent}`),
+    headline: Math.round(document.querySelector("h1")?.getBoundingClientRect().height ?? 0),
+    reserved: Math.round(parseFloat(getComputedStyle(document.querySelector("h1") as Element).minHeight)),
+  }));
+
+for (const name of QUESTIONS) {
+  test(`em nenhuma largura há vazamento, corte ou salto de altura: ${name}`, async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.getByRole("button", { name }).click();
+    const slider = page.getByRole("slider");
+
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 800 });
+      const heights = new Set<number>();
+      for (const key of ["Home", "End"]) {
+        await slider.press(key);
+        const { overflow, clipped, headline, reserved } = await measure(page);
+        expect.soft(overflow, `${width} px, ${key}`).toBe(0);
+        expect.soft(clipped, `${width} px, ${key}`).toEqual([]);
+        heights.add(headline).add(reserved);
+      }
+      expect.soft([...heights], `altura da manchete e altura reservada em ${width} px`).toHaveLength(1);
+    }
+  });
+}
+
+test("no celular, o atalho leva à primeira cláusula acesa", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "E se eu atrasar?" }).click();
+  await page.getByRole("link", { name: "Ver no contrato" }).click();
+  const clause = page.getByText("O aluguel mensal é de R$ 2.400,00");
+  await expect(clause).toBeInViewport({ ratio: 1 });
+});
+
+test("alvos de toque têm pelo menos 44 px de altura", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  for (const target of await page.locator("button:visible, a:visible, input:visible").all()) {
+    const box = await target.boundingBox();
+    expect(box?.height, await target.innerText()).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test("quem pede menos movimento não vê o marca-texto crescer", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const duration = await page
+    .locator("span[data-lit]")
+    .first()
+    .evaluate((element) => getComputedStyle(element).transitionDuration);
+  expect(duration).toBe("0s");
+});
