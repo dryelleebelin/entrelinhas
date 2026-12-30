@@ -18,7 +18,7 @@ let db: Database;
 let close: () => Promise<void>;
 beforeAll(async () => {
   ({ db, close } = await createTestDatabase());
-}, 60_000);
+});
 afterAll(() => close());
 beforeEach(() => db.delete(aiUsage));
 

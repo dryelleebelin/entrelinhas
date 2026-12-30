@@ -10,6 +10,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Preparar o Postgres em memória leva alguns segundos com a máquina ocupada.
+    hookTimeout: 60_000,
     environment: "node",
     include: ["src/**/*.test.ts", "tests/unit/**/*.test.ts"],
     coverage: {
