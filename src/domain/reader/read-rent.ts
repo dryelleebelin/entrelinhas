@@ -17,7 +17,8 @@ function findRent(sentence: Sentence): RegExpExecArray | null {
   const named =
     find(`\\b${RENT_WORDS}\\b[^;]{0,110}?${MONEY}`, folded) ?? find(`${MONEY}\\s+de\\s+aluguel`, folded);
   if (named) return named;
-  if (!isAbout("rent", sentence) && !find(RENT_WORDS, folded) && !/\bpag|devid/.test(folded)) return null;
+  if (!isAbout("rent", sentence) && !find(RENT_WORDS, folded) && !/\bpag|devid|\bvalor\b/.test(folded))
+    return null;
   return find(`${MONEY}[^.;]{0,30}?${MONTHLY}`, folded) ?? find(`${MONTHLY}[^.;]{0,80}?${MONEY}`, folded);
 }
 

@@ -53,13 +53,20 @@ export function findIn(
 export const lastOf = (first: Sentence, ...others: (Sentence | undefined)[]) =>
   others.reduce<Sentence>((last, other) => (other && other.end > last.end ? other : last), first);
 
+const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
 /** Fica com a melhor leitura. Se as melhores discordam entre si, não escolhe nenhuma. */
 export function choose<T>(contract: string, candidates: Candidate<T>[]): Clause<T> {
   const best = Math.max(...candidates.map(({ score }) => score));
   const finalists = candidates.filter(({ score }) => score === best);
-  const [winner] = finalists;
-  if (winner === undefined) return { value: null, excerpt: null, number: null };
-  const agree = finalists.every(({ value }) => JSON.stringify(value) === JSON.stringify(winner.value));
+  const [first] = finalists;
+  if (first === undefined) return { value: null, excerpt: null, number: null };
+  const agree = finalists.every(({ value }) => isSame(value, first.value));
+  // O quadro resumo repete a regra. Entre os dois, a cláusula numerada é a que vale como prova.
+  const numbered = candidates
+    .filter(({ value, first: { number } }) => number !== null && isSame(value, first.value))
+    .sort((a, b) => b.score - a.score)[0];
+  const winner = agree && first.first.number === null && numbered ? numbered : first;
   return {
     value: agree ? winner.value : null,
     excerpt: contract.slice(winner.first.start, winner.last.end),

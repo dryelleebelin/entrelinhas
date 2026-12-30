@@ -776,3 +776,70 @@ test("serviço embutido no aluguel não é o aluguel", () => {
   );
   expect(rules.rentCents.value).toBe(410_000);
 });
+
+describe("outras formas vistas na avaliação", () => {
+  test("valor antes da palavra multa", () => {
+    expect(
+      read(
+        "Se ele resolver sair antes de completar os 6 meses, me paga R$ 500,00 de multa, não importa quanto tempo falte.",
+      ).earlyExit.value,
+    ).toEqual({
+      kind: "fixed",
+      amountCents: 50_000,
+      proportional: false,
+    });
+  });
+
+  test("denúncia antes do termo, com a indenização na frase seguinte", () => {
+    const rules = read(
+      "10. É facultado ao locatário denunciar o contrato antes do termo final, por escrito, com sessenta dias de antecedência.",
+      "Nessa hipótese, indenizará o locador com quatro aluguéis, na proporção do tempo que faltar.",
+    );
+    expect(rules.earlyExit).toMatchObject({
+      value: { kind: "rents", rents: 4, proportional: true },
+      number: "10",
+    });
+    expect(rules.noticeDays.value).toBe(60);
+  });
+
+  test("tempo e valor em palavras simples", () => {
+    const rules = read(
+      "O tempo do contrato é de 18 meses.",
+      "O valor é R$ 700,00 por mês, com a água já incluída.",
+    );
+    expect([rules.termMonths.value, rules.rentCents.value]).toEqual([18, 70_000]);
+  });
+
+  test("aviso de venda feito pela dona não é aviso de saída", () => {
+    const rules = read(
+      "9. Se a locadora decidir vender o imóvel, avisará o locatário com 60 (sessenta) dias de antecedência.",
+    );
+    expect(rules.noticeDays).toEqual(absent);
+  });
+
+  test.each([
+    "O inquilino será avisado com 30 dias de antecedência sobre a retomada.",
+    "Caso queira o imóvel de volta, notificará a locatária com 90 dias de antecedência.",
+  ])("aviso dado a quem aluga: %s", (line) => {
+    expect(read(`9. ${line}`).noticeDays).toEqual(absent);
+  });
+
+  test("entre o quadro resumo e a cláusula com o mesmo valor, aponta a cláusula", () => {
+    const rules = read(
+      "Prazo: 30 meses | Início: 05/02/2026 | Término: 04/08/2028",
+      "2. A locação vigorará por 30 meses.",
+    );
+    expect(rules.termMonths).toMatchObject({ value: 30, number: "2" });
+  });
+});
+
+test("cláusula penal que só o título identifica", () => {
+  const rules = read(
+    "X – CLÁUSULA PENAL COMPENSATÓRIA",
+    "Exercida a faculdade da cláusula anterior, os locatários pagarão quantia correspondente a quatro aluguéis, proporcional ao período remanescente.",
+  );
+  expect(rules.earlyExit).toMatchObject({
+    value: { kind: "rents", rents: 4, proportional: true },
+    number: "10",
+  });
+});

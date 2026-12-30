@@ -5,7 +5,7 @@ import type { Sentence } from "./sentences";
 import { isAbout } from "./vocabulary";
 
 const LEASE_WORDS =
-  "(?:prazo|duracao|dura\\w*|vale\\w*|vigora\\w*|vigera|vigencia|periodo|perdura\\w*|locacao|locad[oa]|alugad[oa]|aluga)";
+  "(?:prazo|tempo d[eo]|duracao|dura\\w*|vale\\w*|vigora\\w*|vigera|vigencia|periodo|perdura\\w*|locacao|locad[oa]|alugad[oa]|aluga)";
 const DURATION = `(${NUMBER})\\s+(mes|meses|ano|anos)\\b(?:\\s+e\\s+(?:(meio)\\b|(${NUMBER})\\s+mes(?:es)?\\b))?`;
 const OTHER_TERMS =
   /avis|comunic|anteced|notific|reajust|corrig|revis|cauc|garant|fianc|carenc|multa|\batras|\bprorrog|renov|por mais|\bcada\b|desocup|devol|vistori|reparo|pintura|\bantes\b|\bapos\b|depois|completad|vencid|decorrid|primeir|rest|\bfalt/;

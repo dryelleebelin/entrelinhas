@@ -2,7 +2,7 @@ import type { Penalty } from "../lease/types";
 import { MONEY, NUMBER, PERCENT } from "../text/numbers";
 import { type Candidate, find, lastOf, quantity, toCents, topNumber, withContinuation } from "./candidates";
 import type { Sentence } from "./sentences";
-import { BREACH, EARLY, EXIT, isExit, LANDLORD, LATE, TENANT } from "./vocabulary";
+import { BREACH, EARLY, EXIT, isAbout, isExit, LANDLORD, LATE, TENANT } from "./vocabulary";
 
 const RENTS = `(${NUMBER})\\s+(?:(?:mes|meses|vezes)\\s+(?:de\\s+|do\\s+|o\\s+)?)?(?:valor\\s+(?:mensal\\s+)?do\\s+)?(?:ultimo\\s+)?(?:alugue(?:l|is)|mensalidades?)\\b(\\s+e\\s+meio\\b)?`;
 const PENALTY = /multa|indeniz|penalidade|clausula penal|\bpena\b/;
@@ -12,14 +12,15 @@ const COST = /\bpag|\bdever[ai]|arcar|custa|cobrad|implicara/;
 const PROPORTIONAL =
   /proporc|pro rata|(?:reduz\w*|diminu\w*|descont\w*|abat\w*)[^.;]{0,60}(?:tempo|prazo|periodo|\bmes|cumprid)|correspondente a\w* (?:tempo|prazo|periodo|meses)[^.;]{0,20}(?:rest|falt)|\b1\/\d+ por mes/;
 const NOT_PROPORTIONAL =
-  /sem (?:qualquer )?(?:reducao|desconto|proporc)|nao (?:sera |ha |havera |se aplica )?[^.;]{0,20}proporcion|(?:nao|sem) (?:se |sera |havera )?(?:qualquer )?(?:reduz|diminu|abat|descont)|independente\w* d[oea]s? (?:tempo|prazo|periodo|mes)|qualquer que seja|\bintegral|por inteiro/;
+  /sem (?:qualquer )?(?:reducao|desconto|proporc)|nao (?:sera |ha |havera |se aplica )?[^.;]{0,20}proporcion|(?:nao|sem) (?:se |sera |havera )?(?:qualquer )?(?:reduz|diminu|abat|descont)|independente\w* d[oea]s? (?:tempo|prazo|periodo|mes)|qualquer que seja|nao import\w*|\bintegral|por inteiro/;
 const EXEMPTION =
   /isent|(?:sem|livre de) (?:o pagamento d[ea] )?(?:qualquer )?multa|dispensad|nao (?:havera|sera devida|incidira|pagara)/;
 const AFTER_MONTHS = /(?:apos|depois|decorrid|cumprid|completad|a partir)[^.;]{0,40}\bmes/;
 
 const penaltyStart = (sentence: Sentence) => {
   const named = sentence.folded.search(PENALTY);
-  return named >= 0 || !EARLY.test(sentence.folded) ? named : sentence.folded.search(COST);
+  const isAboutLeaving = EARLY.test(sentence.folded) || isAbout("penalty", sentence);
+  return named >= 0 || !isAboutLeaving ? named : sentence.folded.search(COST);
 };
 
 function readPenalty(sentence: Sentence): { value: Penalty | null; isFound: boolean } {
@@ -39,7 +40,7 @@ function readPenalty(sentence: Sentence): { value: Penalty | null; isFound: bool
       isFound: true,
     };
   }
-  const money = find(MONEY, after);
+  const money = find(MONEY, after) ?? find(`${MONEY}\\s+de\\s+(?:multa|indeniz)`, sentence.folded);
   if (money && !isShare) {
     const amountCents = toCents(quantity(money[1] ?? money[2]));
     return {
