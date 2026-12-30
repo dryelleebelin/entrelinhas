@@ -17,7 +17,8 @@ Simulador de contrato de aluguel: a IA localiza as cláusulas, código puro faz 
 ## Regras
 
 - Siga as etapas de `docs/progresso.md` em ordem. Uma etapa só termina com tipos, lint, testes e build sem erro, comparação visual com `referencia/`, commits feitos e progresso atualizado.
-- Pare e pergunte antes de criar conta, gastar dinheiro, fazer o primeiro envio ao GitHub, colocar no ar ou mudar o escopo.
+- O projeto não pode ter nenhum custo: nada de API paga, plano pago ou teste cobrado.
+- Pare e pergunte antes de criar conta, fazer o primeiro envio ao GitHub, colocar no ar ou mudar o escopo.
 - Em regra de negócio, o teste vem antes e vai no mesmo commit. Nunca apague, pule ou enfraqueça um teste para o portão passar.
 - Dinheiro em centavos inteiros, com arredondamento só no fim e meio centavo para cima.
 - `src/domain` não importa nada de fora dele.
