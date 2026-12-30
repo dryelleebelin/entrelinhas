@@ -6,7 +6,11 @@ Simulador de contrato de aluguel: a IA localiza as cláusulas, código puro faz 
 
 ## Comandos
 
-O projeto ainda não tem código. Os comandos entram aqui na etapa 1, depois de rodados.
+- `npm run dev`: servidor local em http://localhost:3000
+- `npm run typecheck`, `npm run lint` e `npm run format:check`: verificações rápidas, podem rodar em paralelo
+- `npm test`: testes de unidade; `npm run test:coverage` exige 90% de cobertura em `src/domain`
+- `npm run build` e depois `npm run test:e2e`: Playwright sobre a versão de produção, na porta 3100
+- `npm run format`: aplica o Prettier
 
 ## Regras
 

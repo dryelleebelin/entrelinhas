@@ -19,13 +19,13 @@ Branch: `chore/preparacao`
 
 Branch: `chore/base-do-projeto`
 
-- [ ] Página simples no ar localmente
-- [ ] `chore: cria projeto Next.js com TypeScript estrito`
-- [ ] `test: configura Vitest e Playwright`
-- [ ] `ci: verifica tipos, lint, testes e build`
-- [ ] Portão: tipos, lint, testes e build sem erro
-- [ ] Comparação visual com `referencia/`
-- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+- [x] Página simples no ar localmente
+- [x] `chore: cria projeto Next.js com TypeScript estrito`
+- [x] `test: configura Vitest e Playwright`
+- [x] `ci: verifica tipos, lint, testes e build`
+- [x] Portão: tipos, lint, testes e build sem erro
+- [x] Comparação visual com `referencia/`
+- [x] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
 
 ### 2. Motor de regras
 
@@ -199,3 +199,4 @@ Branch: `docs/publicacao`
 ## Registro
 
 - 30/12/2026: preparação feita. O protótipo dá os mesmos valores da tabela da seção 4 nos dois tamanhos. O IPCA de 12/2025 a 11/2026, pela série 433, dá 4,8164%.
+- 30/12/2026: etapa 1 pronta. O ESLint fica na 9.39.5 porque três plugins do Next ainda não aceitam a 10. A versão 9 já aparece como sem suporte: rever quando os plugins atualizarem.
