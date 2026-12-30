@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const port = 3100;
+const port = 3417;
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
@@ -25,7 +25,8 @@ export default defineConfig({
   webServer: {
     command: `npm run start -- --port ${port}`,
     url: `http://localhost:${port}`,
-    reuseExistingServer: !isCI,
+    // Nunca aproveita um servidor aberto: outro projeto na mesma porta passaria por este.
+    reuseExistingServer: false,
     stderr: "pipe",
   },
 });
