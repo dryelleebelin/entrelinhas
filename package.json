@@ -17,7 +17,11 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs migrate",
+    "db:seed": "tsx --env-file-if-exists=.env.local --conditions=react-server src/server/db/seed.ts",
+    "db:local": "pglite-server --db=.data/postgres --port=5433 --max-connections=5"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",

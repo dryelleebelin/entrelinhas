@@ -6,6 +6,9 @@ export type MonthlyRate = {
 
 export type AccumulatedRate = { percent: number; throughMonth: string };
 
+/** Acumulado e o dia em que o Banco Central foi consultado (AAAA-MM-DD). */
+export type IndexRate = AccumulatedRate & { fetchedOn: string };
+
 const monthNumber = (month: string) => Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7));
 
 /** Acumulado dos 12 meses mais recentes, com duas casas, ou `null` se faltar algum mês. */

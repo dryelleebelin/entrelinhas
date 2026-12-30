@@ -1,17 +1,10 @@
 import "server-only";
 import { eq, sql } from "drizzle-orm";
-import {
-  accumulatedOver12Months,
-  type AccumulatedRate,
-  type MonthlyRate,
-} from "@/domain/indexes/accumulated";
+import { accumulatedOver12Months, type IndexRate, type MonthlyRate } from "@/domain/indexes/accumulated";
 import type { Database } from "@/server/db/client";
 import { indexValues } from "@/server/db/schema";
 import { logError } from "@/server/log";
 import { fetchMonthlyRates, type PublishedIndex } from "./bcb";
-
-/** Acumulado em 12 meses e o dia em que o Banco Central foi consultado (AAAA-MM-DD). */
-export type IndexRate = AccumulatedRate & { fetchedOn: string };
 
 type Options = {
   db: Database | null;

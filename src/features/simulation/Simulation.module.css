@@ -107,6 +107,15 @@
   min-height: 3.2em;
 }
 
+.rule:has(.sourceNote) p {
+  min-height: 0;
+}
+
+.sourceNote {
+  max-width: 62ch;
+  margin-top: 4px;
+}
+
 .formula {
   display: inline-block;
   max-width: 100%;

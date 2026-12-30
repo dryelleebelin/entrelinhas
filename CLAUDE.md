@@ -10,6 +10,8 @@ Simulador de contrato de aluguel: a IA localiza as cláusulas, código puro faz 
 - `npm run typecheck`, `npm run lint` e `npm run format:check`: verificações rápidas, podem rodar em paralelo
 - `npm test`: testes de unidade; `npm run test:coverage` exige 90% de cobertura em `src/domain`
 - `npm run build` e depois `npm run test:e2e`: Playwright sobre a versão de produção, na porta 3417
+- `npm run db:local`: Postgres local (PGlite) na porta 5433, sem Docker. Com `DATABASE_URL` em `.env.local`, rode `npm run db:migrate` e `npm run db:seed`
+- `npm run db:generate`: cria a migração depois de mudar `src/server/db/schema.ts`
 - `npm run format`: aplica o Prettier
 
 ## Regras

@@ -8,9 +8,10 @@ const measure = (page: Page) =>
   page.evaluate(() => ({
     overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     clipped: [...document.querySelectorAll("main *, header *")]
-      .filter(
-        (element) => !element.matches(".visually-hidden") && getComputedStyle(element).display !== "inline",
-      )
+      .filter((element) => {
+        const { display, clipPath } = getComputedStyle(element);
+        return display !== "inline" && clipPath === "none"; // clip-path: só para leitor de tela
+      })
       .filter((element) => element.scrollWidth > element.clientWidth + 1)
       .map((element) => `${element.tagName} ${element.textContent}`),
     headline: Math.round(document.querySelector("h1")?.getBoundingClientRect().height ?? 0),
@@ -51,7 +52,7 @@ test("no celular, o atalho leva à primeira cláusula acesa", async ({ page }) =
 test("alvos de toque têm pelo menos 44 px de altura", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/");
-  for (const target of await page.locator("button:visible, a:visible, input:visible").all()) {
+  for (const target of await page.locator("button:visible, a:visible, input:visible, select:visible").all()) {
     const box = await target.boundingBox();
     expect(box?.height, await target.innerText()).toBeGreaterThanOrEqual(44);
   }

@@ -1,4 +1,6 @@
+import type { IndexRate } from "@/domain/indexes/accumulated";
 import { isUsable } from "@/domain/lease/simulation";
+import { formatPercent } from "@/domain/lease/text";
 import type { LeaseRules } from "@/domain/lease/types";
 import { describeAdjustment, describeExit, describeLate, type QuestionView } from "./describe";
 
@@ -8,13 +10,13 @@ export type RangeSettings = {
   min: number;
   max: number;
   step: number;
+  /** Quanto cada seta do teclado anda. */
+  keyStep: number;
   minLabel: string;
   maxLabel: string;
 };
 
 export const QUESTIONS: QuestionKey[] = ["exit", "late", "adjustment"];
-
-export const INITIAL_VALUES: Record<QuestionKey, number> = { exit: 9, late: 12, adjustment: 4.5 };
 
 export function questionTitle(question: QuestionKey, rules: LeaseRules): string {
   if (question === "exit") return "E se eu sair antes?";
@@ -23,18 +25,29 @@ export function questionTitle(question: QuestionKey, rules: LeaseRules): string 
   return index === undefined || index === "other" ? "E se o aluguel subir?" : `E se o ${index} subir?`;
 }
 
-export function rangeFor(question: QuestionKey, rules: LeaseRules): RangeSettings {
+export function rangeFor(question: QuestionKey, rules: LeaseRules, rate: IndexRate | null): RangeSettings {
   if (question === "late") {
-    return { label: "Dias de atraso", min: 1, max: 60, step: 1, minLabel: "1 dia", maxLabel: "60 dias" };
+    return {
+      label: "Dias de atraso",
+      min: 1,
+      max: 60,
+      step: 1,
+      keyStep: 1,
+      minLabel: "1 dia",
+      maxLabel: "60 dias",
+    };
   }
   if (question === "adjustment") {
+    const min = Math.min(0, Math.floor(rate?.percent ?? 0));
+    const max = Math.max(12, Math.ceil(rate?.percent ?? 0));
     return {
       label: "Variação do índice em 12 meses",
-      min: 0,
-      max: 12,
-      step: 0.1,
-      minLabel: "0%",
-      maxLabel: "12%",
+      min,
+      max,
+      step: 0.01,
+      keyStep: 0.1,
+      minLabel: formatPercent(min),
+      maxLabel: formatPercent(max),
     };
   }
   const term = isUsable(rules, "termMonths") ? (rules.termMonths.value ?? 1) : 1;
@@ -43,13 +56,34 @@ export function rangeFor(question: QuestionKey, rules: LeaseRules): RangeSetting
     min: 1,
     max: Math.max(1, term - 1),
     step: 1,
+    keyStep: 1,
     minLabel: "1º mês",
     maxLabel: "Fim do contrato",
   };
 }
 
-export function describeQuestion(question: QuestionKey, rules: LeaseRules, value: number): QuestionView {
+export function initialValues(rules: LeaseRules, rate: IndexRate | null): Record<QuestionKey, number> {
+  return {
+    exit: Math.min(9, rangeFor("exit", rules, rate).max),
+    late: 12,
+    adjustment: rate?.percent ?? 4.5,
+  };
+}
+
+/** Próximo múltiplo do passo: a partir de 4,82, a seta vai para 4,9 ou 4,8. */
+export function nextKeyboardValue(value: number, direction: 1 | -1, keyStep: number): number {
+  const position = Number((value / keyStep).toFixed(6));
+  const next = direction === 1 ? Math.floor(position) + 1 : Math.ceil(position) - 1;
+  return Number((next * keyStep).toFixed(6));
+}
+
+export function describeQuestion(
+  question: QuestionKey,
+  rules: LeaseRules,
+  value: number,
+  rate: IndexRate | null,
+): QuestionView {
   if (question === "exit") return describeExit(rules, value);
   if (question === "late") return describeLate(rules, value);
-  return describeAdjustment(rules, value);
+  return describeAdjustment(rules, value, rate);
 }
