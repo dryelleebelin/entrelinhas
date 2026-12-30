@@ -40,6 +40,29 @@ for (const name of QUESTIONS) {
   });
 }
 
+test("a entrada do contrato cabe em todas as larguras, vazia, com erro e na revisão", async ({ page }) => {
+  await page.goto("/contrato");
+  await page.evaluate(() => document.fonts.ready);
+  const check = async (step: string) => {
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 800 });
+      const { overflow, clipped } = await measure(page);
+      expect.soft(overflow, `${step}, ${width} px`).toBe(0);
+      expect.soft(clipped, `${step}, ${width} px`).toEqual([]);
+    }
+  };
+  await check("vazia");
+  await page.getByRole("button", { name: "Revisar o texto" }).click();
+  await check("com erro");
+  const unbroken = "x".repeat(120);
+  await page
+    .getByRole("textbox")
+    .fill(`O locador aluga a casa. O aluguel é de R$ 900,00. CPF 123.456.789-09 ${unbroken} `.repeat(2));
+  await page.getByRole("button", { name: "Revisar o texto" }).click();
+  await expect(page.locator("mark").first()).toBeVisible();
+  await check("revisão");
+});
+
 test("no celular, o atalho leva à primeira cláusula acesa", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/");
@@ -49,14 +72,18 @@ test("no celular, o atalho leva à primeira cláusula acesa", async ({ page }) =
   await expect(clause).toBeInViewport({ ratio: 1 });
 });
 
-test("alvos de toque têm pelo menos 44 px de altura", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto("/");
-  for (const target of await page.locator("button:visible, a:visible, input:visible, select:visible").all()) {
-    const box = await target.boundingBox();
-    expect(box?.height, await target.innerText()).toBeGreaterThanOrEqual(44);
-  }
-});
+for (const path of ["/", "/contrato"]) {
+  test(`alvos de toque têm pelo menos 44 px de altura em ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(path);
+    for (const target of await page
+      .locator("button:visible, a:visible, input:visible, select:visible")
+      .all()) {
+      const box = await target.boundingBox();
+      expect(box?.height, await target.innerText()).toBeGreaterThanOrEqual(44);
+    }
+  });
+}
 
 test("quem pede menos movimento não vê o marca-texto crescer", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
