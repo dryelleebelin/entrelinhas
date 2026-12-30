@@ -127,13 +127,13 @@ Branch: `feat/link-privado`
 
 Branch: `feat/refinamento`
 
-- [ ] Todos os estados desenhados, com antes e depois apresentados
-- [ ] `fix(a11y): ...`
-- [ ] `perf: ...`
-- [ ] `feat: adiciona imagem de compartilhamento`
-- [ ] Portão: tipos, lint, testes e build sem erro
-- [ ] Comparação visual com `referencia/`
-- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+- [x] Todos os estados desenhados, com antes e depois apresentados
+- [x] `fix(a11y): ...`
+- [x] `perf: ...`
+- [x] `feat: adiciona imagem de compartilhamento`
+- [x] Portão: tipos, lint, testes e build sem erro
+- [x] Comparação visual com `referencia/`
+- [x] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
 
 ### 11. Publicação
 
@@ -212,3 +212,4 @@ Branch: `docs/publicacao`
 - 30/12/2026: conferência das regras pronta, com 144 testes de navegador nos cinco perfis. Os testes acharam um defeito real: o texto colado antes de a página carregar se perdia. Corrigido, com teste.
 - 30/12/2026: avaliação pronta e gratuita. Na medição final, em 10 contratos nunca vistos, o leitor acertou 71 de 80 campos (88,8%), com 3 erros sem aviso, 2 em dinheiro: a meta de 95% não foi atingida. Os erros foram corrigidos com teste, mas a versão corrigida não tem medida em contratos inéditos. As cinco rodadas estão em `evals/README.md`.
 - 30/12/2026: link privado e página de privacidade prontos, com 184 testes de navegador nos cinco perfis, agora com um Postgres em memória. O link guarda só o texto mascarado e o hash do endereço. O endereço aparece no registro de acesso da hospedagem, e a página de privacidade diz isso. Vercel (Hobby) e Neon (Free) conferidas: gratuitas, e pausam no limite em vez de cobrar. A Neon não pede cartão; a página da Vercel não informa.
+- 30/12/2026: refinamento pronto, com 215 testes de navegador nos cinco perfis. Lighthouse de celular no computador local: 100 nas quatro categorias em /, /contrato e /privacidade, com LCP de 0,9 s e CLS 0. Falta repetir no endereço público. Com processador 6x mais lento e um contrato de 58 mil caracteres, a régua caiu de 20 para 10 ms por passo (p95). No alto contraste do Windows, a trilha da régua, a aba escolhida e as caixas sumiam: corrigido, com imagem em docs/antes-e-depois-alto-contraste.png. Uma falha intermitente dos testes vinha do banco de teste, que misturava consultas de conexões diferentes: foi trocado por um servidor próprio, que o db:local também usa.
