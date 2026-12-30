@@ -843,3 +843,77 @@ test("cláusula penal que só o título identifica", () => {
     number: "10",
   });
 });
+
+describe("erros sem aviso da medição final", () => {
+  test("formulário de papelaria, com os espaços preenchidos", () => {
+    const rules = read(
+      "2ª - O aluguel mensal é de R$ _980,00_ (_novecentos e oitenta reais_), a pagar até o dia _05_ de cada mês.",
+      "3ª - O aluguel será corrigido anualmente pelo índice _IPCA_.",
+      "9ª - Em caso de atraso, o aluguel será acrescido de multa de _2_ % e juros de _1_ % ao mês.",
+      "11ª - Querendo desocupar o imóvel, o locatário avisará o locador com _30_ dias de antecedência.",
+    );
+    expect(summary(rules)).toEqual({
+      rentCents: 98_000,
+      dueDay: 5,
+      adjustment: { index: "IPCA", everyMonths: 12, capPercent: null },
+      late: { finePercent: 2, monthlyInterestPercent: 1 },
+      noticeDays: 30,
+    });
+  });
+
+  test("multa e juros em alíneas separadas", () => {
+    const rules = read(
+      "6. Em caso de atraso, o locatário pagará:",
+      "a) multa de 10% (dez por cento) sobre o débito;",
+      "b) juros de mora de 1% (um por cento) ao mês.",
+    );
+    expect(rules.late).toMatchObject({ value: { finePercent: 10, monthlyInterestPercent: 1 }, number: "6" });
+  });
+
+  test("alínea de juros não supõe multa zero quando a multa está em outra alínea", () => {
+    const rules = read(
+      "6. Sobre a quantia devida incidirão, na falta de pagamento, os encargos abaixo, sem prejuízo da correção.",
+      "a) multa a combinar;",
+      "b) juros de mora de 1% ao mês.",
+    );
+    expect(rules.late).toMatchObject({ value: null, number: "6" });
+  });
+
+  test("artigos sem pontuação depois do número", () => {
+    const rules = read(
+      "Art. 1º O sobrado é locado pelo período de 4 (quatro) anos.",
+      "Art. 11. Pela saída antes de completado o período do art. 1º, o locatário pagará o equivalente a 3 aluguéis, diminuindo esse valor na mesma proporção do tempo já cumprido.",
+      "Art. 12. O uso para fim comercial dará causa à rescisão imediata e a multa de R$ 2.000,00.",
+    );
+    expect(rules.termMonths).toMatchObject({ value: 48, number: "1" });
+    expect(rules.earlyExit).toMatchObject({
+      value: { kind: "rents", rents: 3, proportional: true },
+      number: "11",
+    });
+  });
+
+  test("multa que só a rescisão por outra causa gera não é a de saída", () => {
+    const rules = read(
+      "12. O uso do imóvel para fim comercial dará causa à rescisão imediata e a multa de R$ 2.000,00.",
+    );
+    expect(rules.earlyExit.value).toBeNull();
+  });
+
+  test("dois pagamentos citados na mesma cláusula: vale o que tem dia", () => {
+    const rules = read(
+      "2. O valor do aluguel é de 620 reais por mês. O pagamento será feito todo dia 10, em dinheiro ou depósito.",
+    );
+    expect(rules.dueDay.value).toBe(10);
+  });
+});
+
+test("linha que só cita outra cláusula não começa uma cláusula nova", () => {
+  const rules = read(
+    "Cláusula Sétima. A LOCATÁRIA que rescindir a locação antes do prazo estipulado na",
+    "Cláusula Terceira pagará multa de quatro aluguéis, devida por inteiro.",
+  );
+  expect(rules.earlyExit).toMatchObject({
+    value: { kind: "rents", rents: 4, proportional: false },
+    number: "7",
+  });
+});

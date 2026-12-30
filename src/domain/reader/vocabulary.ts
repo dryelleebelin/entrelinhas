@@ -7,14 +7,14 @@ export const LANDLORD =
   "(?:locador(?:a|es|as)?|senhori[oa]|proprietari[oa]s?|don[oa]s?(?: do imovel| da casa)?|administradora)";
 
 export const LATE =
-  /\batras|\bmora\b|moratori|demora|impontual|inadimpl|nao (?:for |ser |haven\w* )?(?:pag|quit)|fora d[oa] (?:prazo|data)|(?:apos|depois d[eo]|passad[oa]) (?:o )?(?:prazo|dia|vencimento)|passar do dia|vencid[oa]s? e nao/;
+  /\batras|\bmora\b|moratori|demora|falta d[eo] pagamento|impontual|inadimpl|nao (?:for |ser |haven\w* )?(?:pag|quit)|fora d[oa] (?:prazo|data)|(?:apos|depois d[eo]|passad[oa]) (?:o )?(?:prazo|dia|vencimento)|passar do dia|vencid[oa]s? e nao/;
 
 export const EXIT =
   /devolu|devolv|rescind|rescis|resili|desocup|desist|\bsair|\bsaindo\b|\bsaida\b|denunciar|retirada|restitui\w* o imovel|mudar-se|embora|encerra\w* (?:a locacao|o contrato)|encerramento|(?:deixar|entregar|entrega d[oa]s?) (?:o imovel|imovel|a casa|casa|o apartamento|apartamento|a kitnet|as chaves|chaves)|antes d[oe] (?:fim|termino|final|prazo|encerramento|vencimento do prazo)|antecipad/;
 
 /** Sair antes do fim: é isso que gera a multa de saída. */
 export const EARLY = new RegExp(
-  `antecipad|desist|antes do tempo|durante o prazo|antes d[eoa]s?\\b[^.;]{0,45}(?:prazo|\\bfim\\b|termino|final|encerr|venc|\\bmes(?:es)?\\b|\\banos?\\b|\\bdata\\b|contrat|${DATE}|${MONTH_NAME})`,
+  `antecipad|desist|antes do tempo|durante o prazo|antes d[eoa]s?\\b[^.;]{0,45}(?:prazo|periodo|\\bfim\\b|termino|final|encerr|venc|\\bmes(?:es)?\\b|\\banos?\\b|\\bdata\\b|contrat|${DATE}|${MONTH_NAME})`,
 );
 
 /** Multa por descumprir outra coisa: não é a de saída nem a de atraso. */

@@ -77,7 +77,8 @@ export const MONTH_NAME = `(?:${MONTHS.join("|")})`;
 /** Minúsculas sem acento, com o mesmo tamanho do original: as posições continuam valendo. */
 export function fold(text: string): string {
   return Array.from({ length: text.length }, (_, index) => {
-    const character = text.charAt(index);
+    // O traço dos formulários preenchidos à mão, como em "R$ _980,00_", vale como espaço.
+    const character = text.charAt(index).replace("_", " ");
     const plain = character.normalize("NFD").charAt(0).toLowerCase();
     return plain.length === 1 ? plain : character;
   }).join("");

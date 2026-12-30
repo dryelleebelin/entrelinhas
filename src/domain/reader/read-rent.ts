@@ -9,6 +9,7 @@ const DISCOUNT = /descont|abat|abono|bonific|bonus|deduc|dispensad|incentivo|adi
 const NOT_RENT = new RegExp(
   `primeir[oa] (?:pagamento|parcela|aluguel|mes)|\\bao custo|limpeza|manutenc|cauc|garanti|deposit|multa|penalid|indeniz|condomini|iptu|taxa|seguro|agua|energia|\\batras|${DISCOUNT.source}`,
 );
+const OTHER_BILLS = /cauc|garanti|multa|condomini|iptu|taxa|seguro|\bagua|\bluz\b|energia/;
 const MONTHLY = "(?:mensa|por mes|ao mes|(?:cada|todo) mes|todos os meses)";
 
 /** Valor do aluguel dito junto da palavra, ou um pagamento mensal que só pode ser ele. */
@@ -63,7 +64,7 @@ export function readDueDay(sentence: Sentence): Candidate<number>[] {
   const isTopic = isAbout("rent", sentence);
   const isRent = find(RENT_WORDS, folded) !== null;
   if (!isTopic && !/venc|\bpag|\bquit|exigi|todo dia/.test(folded)) return [];
-  if (!isTopic && !isRent && (LATE.test(folded) || NOT_RENT.test(folded.replace(DISCOUNT, "")))) return [];
+  if (!isTopic && !isRent && (LATE.test(folded) || OTHER_BILLS.test(folded))) return [];
   const isDiscount = DISCOUNT.test(folded.slice(0, folded.search(/\bdia\b/) + 60));
   const score =
     Number(/cada mes|todo mes|todo dia|do mes|mensa|por mes/.test(folded)) +

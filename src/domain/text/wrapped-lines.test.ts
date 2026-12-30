@@ -36,3 +36,9 @@ test("linha em branco separa, e quebra de linha do Windows não atrapalha", () =
 test("uma sigla no começo da linha não vira título quando a frase ficou aberta", () => {
   expect(joinWrappedLines("3. Será reajustado pelo\nIGP-M/FGV.")).toBe("3. Será reajustado pelo IGP-M/FGV.");
 });
+
+test("citação de cláusula no começo da linha continua a frase", () => {
+  expect(joinWrappedLines("7. Quem sair antes do prazo da\nCláusula Terceira pagará multa.")).toBe(
+    "7. Quem sair antes do prazo da Cláusula Terceira pagará multa.",
+  );
+});

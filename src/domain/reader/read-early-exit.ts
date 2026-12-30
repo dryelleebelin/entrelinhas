@@ -51,11 +51,18 @@ function readPenalty(sentence: Sentence): { value: Penalty | null; isFound: bool
   return { value: null, isFound: find(PERCENT, after) !== null };
 }
 
+/** "Dará causa à rescisão e a multa": a rescisão é castigo, não a saída de quem aluga. */
+const isForOtherCause = (sentence: Sentence) =>
+  !isAbout("exit", sentence) &&
+  !TENANT.test(sentence.folded) &&
+  !EXIT.test(sentence.folded.replace(/rescis\w*|resili\w*/g, ""));
+
 export function readEarlyExit(sentences: Sentence[], index: number): Candidate<Penalty>[] {
   const first = sentences[index];
   if (!first || !isExit(first)) return [];
   const isEarly = EARLY.test(first.folded);
   if (BREACH.test(first.folded) && !isEarly) return [];
+  if (!isEarly && isForOtherCause(first)) return [];
   if (find(`\\b${LANDLORD} (?:pagara|devera pagar)`, first.folded)) return [];
 
   const stop = new RegExp(`${LATE.source}|${BREACH.source}`);

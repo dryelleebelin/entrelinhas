@@ -9,7 +9,7 @@ const LEASE_WORDS =
 const DURATION = `(${NUMBER})\\s+(mes|meses|ano|anos)\\b(?:\\s+e\\s+(?:(meio)\\b|(${NUMBER})\\s+mes(?:es)?\\b))?`;
 const OTHER_TERMS =
   /avis|comunic|anteced|notific|reajust|corrig|revis|cauc|garant|fianc|carenc|multa|\batras|\bprorrog|renov|por mais|\bcada\b|desocup|devol|vistori|reparo|pintura|\bantes\b|\bapos\b|depois|completad|vencid|decorrid|primeir|rest|\bfalt/;
-const LEASE_CONTEXT = /locacao|contrato|\balug|instrumento|\bajuste\b|\busa\w*|\buso\b/;
+const LEASE_CONTEXT = /\bloca(?:cao|d[oa]|-se)|contrato|\balug|instrumento|\bajuste\b|\busa\w*|\buso\b/;
 const PERIOD = `(${DATE})[^;]{0,40}?\\b(?:a|ao|ate|e)\\b[^;]{0,40}?(${DATE})`;
 
 function readDuration(sentence: Sentence): number | null | undefined {

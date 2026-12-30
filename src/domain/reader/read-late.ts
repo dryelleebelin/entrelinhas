@@ -1,6 +1,6 @@
 import type { LateFee } from "../lease/types";
 import { PERCENT } from "../text/numbers";
-import { type Candidate, findIn, lastOf, quantity, withContinuation } from "./candidates";
+import { type Candidate, findIn, lastOf, quantity, topNumber, withContinuation } from "./candidates";
 import type { Sentence } from "./sentences";
 import { BREACH, EARLY, EXIT, isLate } from "./vocabulary";
 
@@ -33,11 +33,19 @@ const hasTieredFine = (text: string) => {
 
 export function readLate(sentences: Sentence[], index: number): Candidate<LateFee>[] {
   const first = sentences[index];
-  if (!first || !isLate(first) || !/\bmulta\b|\bjuros\b/.test(first.folded)) return [];
+  if (!first || !isLate(first)) return [];
+  // A alínea é parte da frase que abre a cláusula, e quem lê as duas é a primeira.
+  const previous = sentences[index - 1];
+  if (/^[a-z]\)/.test(first.folded) && previous && topNumber(previous) === topNumber(first)) return [];
   if (BREACH.test(first.folded) || EARLY.test(first.folded)) return [];
 
-  const window = withContinuation(sentences, index, { stop: EXIT, length: 2 });
-  const mentions = (pattern: RegExp) => window.some(({ folded }) => pattern.test(folded));
+  const window = withContinuation(sentences, index, { stop: EXIT, length: 3 });
+  if (!window.some(({ folded }) => /\bmulta\b|\bjuros\b/.test(folded))) return [];
+  const clause = sentences.filter(
+    (other) => topNumber(first) !== null && topNumber(other) === topNumber(first),
+  );
+  // Zero só quando a cláusula inteira não fala do assunto: na dúvida, a pessoa decide.
+  const mentions = (pattern: RegExp) => [...window, ...clause].some(({ folded }) => pattern.test(folded));
   const fine = findIn(window, FINE_AFTER) ?? findIn(window, FINE);
   const interest = findIn(window, INTEREST_AFTER) ?? findIn(window, INTEREST);
 
