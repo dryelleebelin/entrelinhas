@@ -31,16 +31,16 @@ Branch: `chore/base-do-projeto`
 
 Branch: `feat/motor-de-regras`
 
-- [ ] Teste escrito antes de cada regra
-- [ ] Tabela de valores da seção 4 provada em teste
-- [ ] Casos de borda: prazo zero, mês maior que o prazo, multa fixa, contrato já proporcional, regras ausentes e virada de ano
-- [ ] `feat: calcula saída antecipada proporcional`
-- [ ] `feat: calcula multa e juros por atraso`
-- [ ] `feat: calcula reajuste por índice`
-- [ ] `test: cobre regras ausentes e limites`
-- [ ] Portão: tipos, lint, testes e build sem erro
-- [ ] Comparação visual com `referencia/`
-- [ ] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
+- [x] Teste escrito antes de cada regra
+- [x] Tabela de valores da seção 4 provada em teste
+- [x] Casos de borda: prazo zero, mês maior que o prazo, multa fixa, contrato já proporcional, regras ausentes e virada de ano
+- [x] `feat: calcula saída antecipada proporcional`
+- [x] `feat: calcula multa e juros por atraso`
+- [x] `feat: calcula reajuste por índice`
+- [x] `test: cobre regras ausentes e limites`
+- [x] Portão: tipos, lint, testes e build sem erro
+- [x] Comparação visual com `referencia/`: não se aplica, sem mudança na tela
+- [x] `docs/progresso.md` atualizado e branch unida à `main` com `--no-ff`
 
 ### 3. Interface da simulação
 
@@ -200,3 +200,4 @@ Branch: `docs/publicacao`
 
 - 30/12/2026: preparação feita. O protótipo dá os mesmos valores da tabela da seção 4 nos dois tamanhos. O IPCA de 12/2025 a 11/2026, pela série 433, dá 4,8164%.
 - 30/12/2026: etapa 1 pronta. O ESLint fica na 9.39.5 porque três plugins do Next ainda não aceitam a 10. A versão 9 já aparece como sem suporte: rever quando os plugins atualizarem.
+- 30/12/2026: etapa 2 pronta, com 69 testes. A multa em aluguéis também depende da cláusula do aluguel, então a conta de saída cita as cláusulas 1, 2 e 5 (o protótipo citava só 1 e 5).
