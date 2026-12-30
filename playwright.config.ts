@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 3417;
+const databasePort = 3418;
 // Este arquivo define as próprias larguras, então não precisa dos perfis de celular.
 const ownViewport = "**/layout.spec.ts";
 const isCI = Boolean(process.env.CI);
@@ -24,13 +25,21 @@ export default defineConfig({
     { name: "chromium-celular", testIgnore: ownViewport, use: { ...devices["Pixel 7"] } },
     { name: "webkit-celular", testIgnore: ownViewport, use: { ...devices["iPhone 15"] } },
   ],
-  webServer: {
-    command: `npm run start -- --port ${port}`,
-    url: `http://localhost:${port}`,
-    // Nunca aproveita um servidor aberto: outro projeto na mesma porta passaria por este.
-    reuseExistingServer: false,
-    stderr: "pipe",
-    // Vazio de propósito: os testes nunca usam o banco de quem roda.
-    env: { DATABASE_URL: "" },
-  },
+  webServer: [
+    {
+      command: `npx tsx tests/support/database-server.ts ${databasePort}`,
+      port: databasePort,
+      reuseExistingServer: false,
+      stderr: "pipe",
+    },
+    {
+      command: `npm run start -- --port ${port}`,
+      url: `http://localhost:${port}`,
+      // Nunca aproveita um servidor aberto: outro projeto na mesma porta passaria por este.
+      reuseExistingServer: false,
+      stderr: "pipe",
+      // Os testes nunca usam o banco de quem roda: só o que nasce com eles, na memória.
+      env: { DATABASE_URL: `postgres://postgres@127.0.0.1:${databasePort}/postgres` },
+    },
+  ],
 });

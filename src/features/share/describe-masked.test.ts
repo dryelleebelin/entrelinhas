@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { describeMasked } from "./messages";
+import { describeMasked } from "./describe-masked";
 
 test("diz o que foi trocado por rótulo, no singular e no plural", () => {
   expect(describeMasked({ CPF: 2, telefone: 1 })).toBe("Trocamos por rótulos 2 CPFs e 1 telefone.");

@@ -1,0 +1,9 @@
+import { PGlite } from "@electric-sql/pglite";
+import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
+import { drizzle } from "drizzle-orm/pglite";
+import { migrate } from "drizzle-orm/pglite/migrator";
+
+/** Banco dos testes de navegador: vive na memória, começa vazio e some no fim. */
+const db = new PGlite();
+await migrate(drizzle({ client: db }), { migrationsFolder: "src/server/db/migrations" });
+await new PGLiteSocketServer({ db, port: Number(process.argv[2]), maxConnections: 5 }).start();
