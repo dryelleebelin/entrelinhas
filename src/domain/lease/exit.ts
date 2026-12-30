@@ -1,5 +1,6 @@
 import { divideHalfUp, formatCents, SCALE, toScaled } from "./money";
 import { clauseNumbers, type Simulation } from "./simulation";
+import { countOf } from "./text";
 import type { LeaseRules, RuleKey } from "./types";
 
 export type ExitResult = {
@@ -10,9 +11,6 @@ export type ExitResult = {
   remainingMonths: number;
   alreadyProportional: boolean;
 };
-
-const count = (value: number, one: string, many: string) =>
-  `${value.toLocaleString("pt-BR")} ${value === 1 ? one : many}`;
 
 export function simulateExit(rules: LeaseRules, monthsCompleted: number): Simulation<ExitResult> {
   const term = rules.termMonths.value;
@@ -34,7 +32,9 @@ export function simulateExit(rules: LeaseRules, monthsCompleted: number): Simula
   const usedRules: RuleKey[] =
     penalty.kind === "rents" ? ["termMonths", "rentCents", "earlyExit"] : ["termMonths", "earlyExit"];
   const base =
-    penalty.kind === "rents" ? count(penalty.rents, "aluguel", "aluguéis") : formatCents(penalty.amountCents);
+    penalty.kind === "rents"
+      ? countOf(penalty.rents, "aluguel", "aluguéis")
+      : formatCents(penalty.amountCents);
 
   return {
     ok: true,
@@ -44,6 +44,6 @@ export function simulateExit(rules: LeaseRules, monthsCompleted: number): Simula
     alreadyProportional: penalty.proportional,
     clauses: clauseNumbers(rules, usedRules),
     usedRules,
-    formula: `${base} × ${count(remainingMonths, "mês que falta", "meses que faltam")} ÷ ${term}`,
+    formula: `${base} × ${countOf(remainingMonths, "mês que falta", "meses que faltam")} ÷ ${term}`,
   };
 }
