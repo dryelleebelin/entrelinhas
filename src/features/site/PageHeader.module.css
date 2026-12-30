@@ -1,0 +1,29 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 8px 28px;
+}
+
+.name {
+  color: inherit;
+  font:
+    600 24px/44px var(--font-title),
+    serif;
+  text-decoration: none;
+}
+
+.back {
+  color: inherit;
+  line-height: 44px;
+  text-underline-offset: 5px;
+}
+
+@media (max-width: 800px) {
+  .header {
+    padding: 4px 18px 8px;
+  }
+}
