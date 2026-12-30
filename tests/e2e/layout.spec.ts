@@ -40,7 +40,9 @@ for (const name of QUESTIONS) {
   });
 }
 
-test("a entrada do contrato cabe em todas as larguras, vazia, com erro e na revisão", async ({ page }) => {
+test("a entrada do contrato cabe em todas as larguras, vazia e com erro, e a leitura também", async ({
+  page,
+}) => {
   await page.goto("/contrato");
   await page.evaluate(() => document.fonts.ready);
   const check = async (step: string) => {
@@ -52,15 +54,15 @@ test("a entrada do contrato cabe em todas as larguras, vazia, com erro e na revi
     }
   };
   await check("vazia");
-  await page.getByRole("button", { name: "Revisar o texto" }).click();
+  await page.getByRole("button", { name: "Ler o contrato" }).click();
   await check("com erro");
   const unbroken = "x".repeat(120);
   await page
     .getByRole("textbox")
     .fill(`O locador aluga a casa. O aluguel é de R$ 900,00. CPF 123.456.789-09 ${unbroken} `.repeat(2));
-  await page.getByRole("button", { name: "Revisar o texto" }).click();
-  await expect(page.locator("mark").first()).toBeVisible();
-  await check("revisão");
+  await page.getByRole("button", { name: "Ler o contrato" }).click();
+  await expect(page.getByRole("region", { name: "Contrato", exact: true })).toBeVisible();
+  await check("leitura");
 });
 
 test("no celular, o atalho leva à primeira cláusula acesa", async ({ page }) => {

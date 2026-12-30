@@ -6,7 +6,8 @@ import { getPublishedRates } from "@/server/indexes/index-rate";
 
 export const metadata: Metadata = {
   title: "Usar meu contrato | Entrelinhas",
-  description: "Cole o contrato de aluguel ou envie o PDF e revise o texto antes de qualquer leitura.",
+  description:
+    "Cole o contrato de aluguel ou envie o PDF e veja quanto custa sair antes, atrasar ou ter um reajuste.",
 };
 
 /** Os índices desta página se renovam junto com os da inicial. */

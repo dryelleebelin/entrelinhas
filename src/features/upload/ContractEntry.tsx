@@ -1,54 +1,33 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
-import type { LeaseRules } from "@/domain/lease/types";
+import { useRef, useState, type DragEvent } from "react";
 import { checkContractText } from "@/domain/text/contract-text";
-import { maskPersonalData } from "@/domain/text/mask";
+import { joinWrappedLines } from "@/domain/text/wrapped-lines";
 import sheet from "@/features/sheet/ContractSheet.module.css";
 import styles from "./ContractEntry.module.css";
-import { MaskedSheet } from "./MaskedSheet";
-import { describeMasked, PROBLEMS, READING_PROBLEMS, type EntryProblem } from "./messages";
+import { PROBLEMS, type EntryProblem } from "./messages";
 import { readPdf } from "./read-pdf";
-import { requestReading } from "./request-reading";
-
-type Step = "writing" | "opening" | "review" | "reading";
 
 type Props = {
-  /** Recebe o texto mascarado e as regras que a IA leu nele. */
-  onRead: (text: string, rules: LeaseRules) => void;
+  /** Recebe o texto já conferido, com cada parágrafo em uma linha. */
+  onSubmit: (text: string) => void;
 };
 
 const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes("Files");
 
-export function ContractEntry({ onRead }: Props) {
-  const [step, setStep] = useState<Step>("writing");
+export function ContractEntry({ onSubmit }: Props) {
   const [text, setText] = useState("");
+  const [isOpening, setIsOpening] = useState(false);
   const [problem, setProblem] = useState<EntryProblem | null>(null);
-  const [readingProblem, setReadingProblem] = useState<keyof typeof READING_PROBLEMS | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
   const fileInput = useRef<HTMLInputElement>(null);
   const textField = useRef<HTMLTextAreaElement>(null);
-  const reviewTitle = useRef<HTMLHeadingElement>(null);
-  const previousStep = useRef<Step>("writing");
-
-  const masked = useMemo(() => maskPersonalData(text.trim()), [text]);
-
-  // O foco acompanha a troca de tela, para quem usa teclado ou leitor de tela.
-  useEffect(() => {
-    if (step === "review" && previousStep.current === "writing") {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      reviewTitle.current?.focus({ preventScroll: true });
-    } else if (previousStep.current === "review") {
-      textField.current?.focus();
-    }
-    previousStep.current = step;
-  }, [step]);
 
   async function openPdf(file: File | undefined) {
-    if (file === undefined || step === "opening") return;
-    setStep("opening");
+    if (file === undefined || isOpening) return;
+    setIsOpening(true);
     setProblem(null);
     setFileName(null);
     const result = await readPdf(file);
@@ -58,76 +37,19 @@ export function ContractEntry({ onRead }: Props) {
     } else {
       setProblem(result.reason);
     }
-    setStep("writing");
+    setIsOpening(false);
   }
 
-  function startReview() {
+  function submit() {
     const check = checkContractText(text);
     if (check.ok) {
-      setReadingProblem(null);
-      setStep("review");
+      onSubmit(joinWrappedLines(text));
       return;
     }
     setProblem(check.reason);
     textField.current?.focus();
   }
 
-  async function read() {
-    setStep("reading");
-    setReadingProblem(null);
-    const response = await requestReading(masked.text);
-    if (response.ok) {
-      onRead(masked.text, response.rules);
-      return;
-    }
-    setReadingProblem(response.reason);
-    setStep("review");
-  }
-
-  if (step === "review" || step === "reading") {
-    const isReading = step === "reading";
-    return (
-      <main className={styles.layout}>
-        <div className={`${styles.intro} ${styles.sticky}`}>
-          <h1 ref={reviewTitle} tabIndex={-1}>
-            É este o texto que a IA vai ler.
-          </h1>
-          <p>{describeMasked(masked.found)}</p>
-          <p>Nomes e endereços continuam no texto. Se não quiser enviar algum, apague antes de seguir.</p>
-          <p>
-            Ao continuar, este texto vai para a Anthropic, a empresa da IA, que pode guardá-lo por até 30
-            dias. Nós não guardamos o texto.
-          </p>
-          <div className={styles.buttons}>
-            <button type="button" className={styles.primary} disabled={isReading} onClick={() => void read()}>
-              Ler o contrato
-            </button>
-            <button
-              type="button"
-              className={styles.secondary}
-              disabled={isReading}
-              onClick={() => setStep("writing")}
-            >
-              Editar o texto
-            </button>
-          </div>
-          <div role="alert">
-            {readingProblem && <p className={styles.problem}>{READING_PROBLEMS[readingProblem]}</p>}
-          </div>
-          <p role="status" className={styles.progress}>
-            {isReading && (
-              <span>Procurando as cláusulas. Em contratos longos, isso pode passar de um minuto.</span>
-            )}
-          </p>
-        </div>
-        <div className={styles.paper}>
-          <MaskedSheet text={masked.text} />
-        </div>
-      </main>
-    );
-  }
-
-  const isOpening = step === "opening";
   return (
     <main
       className={styles.layout}
@@ -205,13 +127,12 @@ export function ContractEntry({ onRead }: Props) {
         <div className={styles.privacy}>
           <h2>O que acontece com o seu contrato</h2>
           <p>
-            O PDF passa pelo nosso servidor só para virar texto e não fica guardado. CPF, RG, telefone, e-mail
-            e dados bancários são trocados por rótulos no seu navegador. Nada vai para a IA antes de você
-            revisar.
+            O texto colado é lido no seu navegador e não sai dele. O PDF passa pelo nosso servidor só para
+            virar texto e não fica guardado.
           </p>
         </div>
-        <button type="button" className={styles.primary} disabled={isOpening} onClick={startReview}>
-          Revisar o texto
+        <button type="button" className={styles.primary} disabled={isOpening} onClick={submit}>
+          Ler o contrato
         </button>
       </div>
     </main>
