@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { clause, referenceRules } from "@/domain/lease/fixtures";
-import { initialValues, nextKeyboardValue, rangeFor } from "./questions";
+import { describeQuestion, initialValues, nextKeyboardValue, rangeFor } from "./questions";
 
 const rate = { percent: 4.82, throughMonth: "2026-11-01", fetchedOn: "2026-12-30" };
 
@@ -34,4 +34,31 @@ describe("régua do reajuste", () => {
 test("a régua de saída vai até o mês anterior ao fim do contrato", () => {
   expect(rangeFor("exit", referenceRules, null)).toMatchObject({ min: 1, max: 29 });
   expect(initialValues({ ...referenceRules, termMonths: clause(6, "1") }, null).exit).toBe(5);
+});
+
+describe("regra que ficou fora da conta", () => {
+  const withoutPenalty = { ...referenceRules, earlyExit: { value: null, excerpt: null, number: null } };
+  const describeWith = (status: "absent" | "unproven" | "not-computable") =>
+    describeQuestion("exit", withoutPenalty, 9, null, { earlyExit: status });
+
+  test("quando não consta, diz que o contrato não fala disso", () => {
+    expect(describeWith("absent")).toMatchObject({
+      headline: "O contrato não diz quanto custa sair antes.",
+    });
+  });
+
+  test("quando o trecho não bate, não afirma que o contrato é omisso", () => {
+    expect(describeWith("unproven")).toMatchObject({
+      headline: "Ainda não dá para calcular a saída.",
+      explanation:
+        "A leitura não bate com o texto do contrato e ficou fora da conta: a multa por sair antes.",
+    });
+  });
+
+  test("quando a cláusula existe mas o site não sabe calcular, diz isso", () => {
+    expect(describeWith("not-computable")).toMatchObject({
+      headline: "Ainda não dá para calcular a saída.",
+      explanation: "O contrato trata disso de um jeito que este site não calcula: a multa por sair antes.",
+    });
+  });
 });

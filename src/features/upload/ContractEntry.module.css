@@ -154,6 +154,32 @@
   font-size: 15px;
 }
 
+.intro .problem {
+  margin: 22px 0 0;
+}
+
+.intro .progress {
+  min-height: 3em;
+}
+
+/* O marca-texto percorre a frase enquanto a leitura acontece. */
+.progress span {
+  background: linear-gradient(var(--marker), var(--marker)) 0 100% / 0% 3px no-repeat;
+  padding-bottom: 4px;
+  animation: reading 2.4s ease-in-out infinite;
+}
+
+@keyframes reading {
+  50% {
+    background-size: 100% 3px;
+    background-position: 0 100%;
+  }
+  100% {
+    background-size: 0% 3px;
+    background-position: 100% 100%;
+  }
+}
+
 .next [role="status"]:not(:empty) {
   margin-bottom: 20px;
 }
@@ -224,7 +250,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .masked mark {
+  .masked mark,
+  .progress span {
     animation: none;
   }
 }

@@ -30,5 +30,7 @@ export default defineConfig({
     // Nunca aproveita um servidor aberto: outro projeto na mesma porta passaria por este.
     reuseExistingServer: false,
     stderr: "pipe",
+    // Vazias de propósito: os testes nunca usam a chave nem o banco de quem roda.
+    env: { ANTHROPIC_API_KEY: "", DATABASE_URL: "" },
   },
 });

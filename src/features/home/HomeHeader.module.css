@@ -1,7 +1,6 @@
 .header {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
   column-gap: 24px;
   max-width: var(--page-max);
@@ -13,6 +12,18 @@
   font:
     600 24px/44px var(--font-title),
     serif;
+}
+
+.own {
+  margin-left: auto;
+  color: inherit;
+  font-weight: 700;
+  line-height: 44px;
+  text-underline-offset: 5px;
+}
+
+.own:hover {
+  text-decoration-thickness: 2px;
 }
 
 .example {

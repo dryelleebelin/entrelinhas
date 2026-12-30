@@ -1,6 +1,11 @@
 import "server-only";
 import { eq, sql } from "drizzle-orm";
-import { accumulatedOver12Months, type IndexRate, type MonthlyRate } from "@/domain/indexes/accumulated";
+import {
+  accumulatedOver12Months,
+  type IndexRate,
+  type MonthlyRate,
+  type PublishedRates,
+} from "@/domain/indexes/accumulated";
 import { brasiliaDay } from "@/server/clock";
 import type { Database } from "@/server/db/client";
 import { indexValues } from "@/server/db/schema";
@@ -63,4 +68,9 @@ export async function getIndexRate(
     logError("banco-central", error);
     return stored;
   }
+}
+
+export async function getPublishedRates(db: Database | null): Promise<PublishedRates> {
+  const [ipca, igpm] = await Promise.all([getIndexRate("IPCA", { db }), getIndexRate("IGP-M", { db })]);
+  return { IPCA: ipca, "IGP-M": igpm };
 }

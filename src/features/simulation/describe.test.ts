@@ -155,6 +155,7 @@ describe("regra que não consta", () => {
     expect(describeExit({ ...referenceRules, earlyExit: absent }, 9)).toEqual({
       ok: false,
       headline: "O contrato não diz quanto custa sair antes.",
+      incompleteHeadline: "Ainda não dá para calcular a saída.",
       explanation: "Falta encontrar no contrato: a multa por sair antes.",
       fields: ["earlyExit"],
     });
