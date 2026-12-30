@@ -1,0 +1,242 @@
+/* Mesma composição da simulação. O painel vem antes no HTML; a folha fica à esquerda só no desenho. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  max-width: var(--page-max);
+  min-height: calc(100dvh - 60px);
+  margin: 0 auto;
+}
+
+.paper {
+  display: grid;
+  grid-area: 1 / 1;
+  margin-left: 28px;
+}
+
+.panel {
+  position: sticky;
+  top: 0;
+  grid-area: 1 / 2;
+  align-self: start;
+  padding: 4px 32px 30px 40px;
+}
+
+.panel h1,
+.notice h1 {
+  max-width: 16em;
+  font:
+    600 clamp(28px, 3.3vw, 42px) / 1.08 var(--font-title),
+    serif;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.panel h1:focus,
+.notice h1:focus {
+  outline: none;
+}
+
+.panel p,
+.notice p {
+  max-width: 52ch;
+  margin-top: 14px;
+  font-size: 17px;
+}
+
+.panel .problem {
+  padding: 12px 16px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 2px 14px 14px 14px;
+  font-size: 16px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-top: 24px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1.5px solid var(--white);
+  border-radius: 99px;
+  background: none;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.secondary:hover {
+  background: var(--blue-deep);
+}
+
+.primary {
+  border-color: var(--marker);
+  background: var(--marker);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.primary:hover {
+  border-color: var(--white);
+  background: var(--white);
+}
+
+.primary:focus-visible {
+  outline-color: var(--white);
+}
+
+.primary[aria-disabled="true"],
+.secondary[aria-disabled="true"],
+.secondary:disabled {
+  border-color: #ffffff8c;
+  background: none;
+  color: var(--white);
+  cursor: progress;
+}
+
+.quiet {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.quiet:hover {
+  text-decoration-thickness: 2px;
+}
+
+.panel > .quiet,
+.panel > .confirm {
+  margin-top: 16px;
+}
+
+.address {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.address input {
+  flex: 1 1 240px;
+  height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+
+.panel .status {
+  min-height: 1.5em;
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.status + .buttons {
+  margin-top: 12px;
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.panel .confirm p,
+.saved .confirm p {
+  flex-basis: 100%;
+  margin: 8px 0 0;
+  font-size: 16px;
+}
+
+.saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 28px 14px;
+  font-size: 15px;
+}
+
+.notice {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 9vh 28px 60px;
+}
+
+.notice .primary {
+  margin-top: 26px;
+}
+
+.masked p {
+  padding: 5px 0;
+}
+
+.masked mark {
+  padding: 2px 0;
+  background: linear-gradient(var(--marker), var(--marker)) 0 0 / 100% 100% no-repeat;
+  color: var(--ink);
+  animation: mark 0.7s ease;
+}
+
+@keyframes mark {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .panel {
+    position: static;
+    grid-area: auto;
+    padding: 4px 18px 26px;
+  }
+
+  .paper {
+    grid-area: auto;
+    margin: 0 10px;
+  }
+
+  .saved {
+    padding: 0 18px 14px;
+  }
+
+  .notice {
+    padding: 6vh 18px 48px;
+  }
+}
+
+@media (max-width: 480px) {
+  .buttons > *,
+  .address button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .masked mark {
+    animation: none;
+  }
+}

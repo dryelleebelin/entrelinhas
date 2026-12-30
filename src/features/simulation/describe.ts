@@ -220,8 +220,15 @@ export function describeAdjustment(
   };
 }
 
+/** Quem conferiu o contrato: a pessoa na tela ou quem criou o link que ela abriu. */
+export type Author = "você" | "quem salvou";
+
 /** Diz na origem da conta quando um valor veio da pessoa, e não da leitura. */
-export function creditPerson(view: QuestionView, corrected: readonly RuleKey[]): QuestionView {
+export function creditPerson(
+  view: QuestionView,
+  corrected: readonly RuleKey[],
+  author: Author,
+): QuestionView {
   if (!view.ok || !view.usedRules.some((rule) => corrected.includes(rule))) return view;
-  return { ...view, source: `${view.source.replace(/:$/, "")}, com valor informado por você:` };
+  return { ...view, source: `${view.source.replace(/:$/, "")}, com valor informado por ${author}:` };
 }

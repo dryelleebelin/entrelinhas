@@ -69,6 +69,8 @@ test("valor informado pela pessoa aparece na origem da conta", () => {
     const view = describeQuestion("exit", referenceRules, 9, null, {}, corrected);
     return view.ok && view.source;
   };
+  const saved = describeQuestion("exit", referenceRules, 9, null, {}, ["earlyExit"], "quem salvou");
+  expect(saved.ok && saved.source).toMatch(/com valor informado por quem salvou:$/);
   expect(source(["earlyExit"])).toBe("Regra lida das cláusulas 1, 2 e 5, com valor informado por você:");
   expect(source(["late"])).toBe("Regra lida das cláusulas 1, 2 e 5:");
 });

@@ -1,0 +1,26 @@
+/* Fica acima da sombra da folha. Em página curta, desce até o fim da janela. */
+.footer {
+  position: sticky;
+  top: 100vh;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 14px 28px;
+  font-size: 14px;
+}
+
+.footer a {
+  color: inherit;
+  line-height: 44px;
+  text-underline-offset: 5px;
+}
+
+@media (max-width: 800px) {
+  .footer {
+    padding: 14px 18px;
+  }
+}

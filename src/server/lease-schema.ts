@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { Clause, LeaseRules } from "@/domain/lease/types";
+import type { SharedAnalysis } from "@/domain/lease/shared-analysis";
+import { RULE_KEYS, type Clause, type LeaseRules } from "@/domain/lease/types";
 
 const clauseOf = <T>(value: z.ZodType<T>): z.ZodType<Clause<T>> =>
   z.object({ value: value.nullable(), excerpt: z.string().nullable(), number: z.string().nullable() });
@@ -25,4 +26,15 @@ export const leaseRulesSchema: z.ZodType<LeaseRules> = z.object({
   late: clauseOf(z.object({ finePercent: z.number(), monthlyInterestPercent: z.number() })),
   earlyExit: clauseOf(penalty),
   noticeDays: clauseOf(z.number()),
+});
+
+const ruleKey = z.enum(RULE_KEYS);
+
+/** Formato de uma análise do link privado, na chegada do navegador e na volta do banco. */
+export const sharedAnalysisSchema: z.ZodType<SharedAnalysis> = z.object({
+  text: z.string(),
+  rules: leaseRulesSchema,
+  statuses: z.record(ruleKey, z.enum(["proven", "unproven", "not-computable", "absent"])),
+  confirmed: z.array(ruleKey).max(RULE_KEYS.length),
+  corrected: z.array(ruleKey).max(RULE_KEYS.length),
 });

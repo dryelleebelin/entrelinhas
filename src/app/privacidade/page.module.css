@@ -1,0 +1,96 @@
+/* Mesma composição da simulação: a folha à esquerda, a resposta curta à direita. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  max-width: var(--page-max);
+  margin: 0 auto;
+}
+
+.paper {
+  grid-area: 1 / 1;
+  margin-left: 28px;
+}
+
+.paper h2 {
+  margin-top: 26px;
+  font:
+    600 21px/1.2 var(--font-title),
+    serif;
+}
+
+.paper h2:first-child {
+  margin-top: 0;
+}
+
+.paper p {
+  max-width: 62ch;
+  margin-top: 8px;
+}
+
+.paper a {
+  color: var(--blue);
+  text-underline-offset: 3px;
+}
+
+.panel {
+  position: sticky;
+  top: 0;
+  grid-area: 1 / 2;
+  align-self: start;
+  padding: 4px 32px 30px 40px;
+}
+
+.panel h1 {
+  max-width: 14em;
+  font:
+    600 clamp(28px, 3.3vw, 42px) / 1.08 var(--font-title),
+    serif;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.panel p {
+  max-width: 52ch;
+  margin-top: 16px;
+  font-size: 17px;
+}
+
+.own {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 24px;
+  padding: 0 22px;
+  border: 1.5px solid var(--marker);
+  border-radius: 99px;
+  background: var(--marker);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.own:hover {
+  border-color: var(--white);
+  background: var(--white);
+}
+
+.own:focus-visible {
+  outline-color: var(--white);
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    position: static;
+    grid-area: auto;
+    padding: 4px 18px 26px;
+  }
+
+  .paper {
+    grid-area: auto;
+    margin: 0 10px;
+  }
+}

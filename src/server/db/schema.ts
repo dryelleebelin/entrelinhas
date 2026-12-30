@@ -10,6 +10,7 @@ import {
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
+import type { SharedAnalysis } from "@/domain/lease/shared-analysis";
 import type { LeaseRules, PriceIndex } from "@/domain/lease/types";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -31,6 +32,8 @@ export const analyses = pgTable(
     tokenHash: text("token_hash").primaryKey(),
     maskedText: text("masked_text").notNull(),
     rules: jsonb("rules").$type<LeaseRules>().notNull(),
+    /** O que a pessoa conferiu ou corrigiu, e a situação de cada regra. */
+    review: jsonb("review").$type<Pick<SharedAnalysis, "statuses" | "confirmed" | "corrected">>().notNull(),
     createdAt: createdAt(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },

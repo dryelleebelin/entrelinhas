@@ -35,9 +35,13 @@ type Review = {
   statuses: RuleStatuses;
   decided: readonly RuleKey[];
   corrected: readonly RuleKey[];
-  /** Pergunta em que a pessoa estava antes de ir conferir. */
-  question: QuestionKey;
-  onReview: (rule: RuleKey | null, question: QuestionKey) => void;
+  /** O que só quem está com o próprio contrato pode fazer. Uma análise salva é só para ver. */
+  owner: {
+    /** Pergunta em que a pessoa estava antes de sair desta tela. */
+    question: QuestionKey;
+    onReview: (rule: RuleKey | null, question: QuestionKey) => void;
+    onShare: (question: QuestionKey) => void;
+  } | null;
 };
 
 /** A partir daqui a cláusula acesa pode estar fora da tela, mesmo no computador. */
@@ -52,7 +56,9 @@ type Props = {
 
 export function Simulation({ contract, rate, review }: Props) {
   const { rules, text } = contract;
-  const [question, setQuestion] = useState<QuestionKey>(review?.question ?? "exit");
+  const owner = review?.owner;
+  const author = review?.owner === null ? "quem salvou" : "você";
+  const [question, setQuestion] = useState<QuestionKey>(review?.owner?.question ?? "exit");
   const [values, setValues] = useState(() => initialValues(rules, rate));
   const [confirmed, setConfirmed] = useState<ReadonlySet<RuleKey>>(new Set());
 
@@ -61,7 +67,7 @@ export function Simulation({ contract, rate, review }: Props) {
 
   const settings = rangeFor(question, rules, rate);
   const value = Math.min(settings.max, Math.max(settings.min, values[question]));
-  const view = describeQuestion(question, rules, value, rate, review?.statuses, review?.corrected);
+  const view = describeQuestion(question, rules, value, rate, review?.statuses, review?.corrected, author);
   const litRules = view.ok ? view.litRules : [];
   const target = firstLitClause(paragraphs, ranges, litRules);
 
@@ -76,10 +82,15 @@ export function Simulation({ contract, rate, review }: Props) {
     });
   }
 
-  const allRules = review && (
-    <button type="button" onClick={() => review.onReview(null, question)}>
-      Ver todas as regras
-    </button>
+  const ownerActions = owner && (
+    <>
+      <button type="button" onClick={() => owner.onReview(null, question)}>
+        Ver todas as regras
+      </button>
+      <button type="button" onClick={() => owner.onShare(question)}>
+        Criar link privado
+      </button>
+    </>
   );
   const summary = view.ok
     ? `${view.headline} ${view.amounts[0].label}: ${view.amounts[0].value}.`
@@ -89,7 +100,7 @@ export function Simulation({ contract, rate, review }: Props) {
 
   // Quem vem da conferência continua daqui, com o teclado ou o leitor de tela.
   const title = useRef<HTMLHeadingElement>(null);
-  const comesFromReview = useRef(review !== undefined);
+  const comesFromReview = useRef(Boolean(owner));
   useEffect(() => {
     if (!comesFromReview.current) return;
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -146,9 +157,11 @@ export function Simulation({ contract, rate, review }: Props) {
                     {isConfirmed ? "Regra conferida por você" : "Conferi esta regra com o texto"}
                   </button>
                 ) : undecided === undefined ? (
-                  <span>Regra conferida por você</span>
+                  <span>Regra conferida por {author}</span>
+                ) : !owner ? (
+                  <span>Regra ainda não conferida por {author}</span>
                 ) : (
-                  <button type="button" onClick={() => review.onReview(undecided, question)}>
+                  <button type="button" onClick={() => owner.onReview(undecided, question)}>
                     Conferir com o texto
                   </button>
                 )}
@@ -161,23 +174,23 @@ export function Simulation({ contract, rate, review }: Props) {
                     Ver no contrato
                   </a>
                 )}
-                {allRules}
+                {ownerActions}
               </div>
             </div>
           </>
         ) : (
           <>
             <p className={styles.suggestion}>{view.explanation}</p>
-            {review && view.fields[0] && (
+            {owner && view.fields[0] && (
               <button
                 type="button"
                 className={styles.fill}
-                onClick={() => review.onReview(view.fields[0] ?? null, question)}
+                onClick={() => owner.onReview(view.fields[0] ?? null, question)}
               >
-                {review.statuses[view.fields[0]] === "unproven" ? "Conferir a regra" : "Preencher à mão"}
+                {review?.statuses[view.fields[0]] === "unproven" ? "Conferir a regra" : "Preencher à mão"}
               </button>
             )}
-            <div className={styles.actions}>{allRules}</div>
+            <div className={styles.actions}>{ownerActions}</div>
           </>
         )}
       </section>

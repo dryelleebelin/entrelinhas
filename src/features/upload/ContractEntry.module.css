@@ -150,27 +150,17 @@
   margin-bottom: 20px;
 }
 
+.privacy a {
+  display: inline-block;
+  color: inherit;
+  line-height: 44px;
+  text-underline-offset: 4px;
+}
+
 .privacy h2 {
   margin-bottom: 4px;
   font-size: 15px;
   font-weight: 700;
-}
-
-.masked p {
-  padding: 5px 0;
-}
-
-.masked mark {
-  padding: 2px 0;
-  background: linear-gradient(var(--marker), var(--marker)) 0 0 / 100% 100% no-repeat;
-  color: var(--ink);
-  animation: mark 0.7s ease;
-}
-
-@keyframes mark {
-  from {
-    background-size: 0% 100%;
-  }
 }
 
 /* Sem mouse não há como arrastar um arquivo. */
@@ -211,11 +201,5 @@
 
   .primary {
     width: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .masked mark {
-    animation: none;
   }
 }

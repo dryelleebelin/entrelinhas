@@ -9,6 +9,7 @@ import {
   describeExit,
   describeLate,
   explainHeldRules,
+  type Author,
   type QuestionView,
 } from "./describe";
 
@@ -92,6 +93,7 @@ export function describeQuestion(
   rate: IndexRate | null,
   statuses: Partial<RuleStatuses> = {},
   corrected: readonly RuleKey[] = [],
+  author: Author = "você",
 ): QuestionView {
   const view =
     question === "exit"
@@ -99,5 +101,5 @@ export function describeQuestion(
       : question === "late"
         ? describeLate(rules, value)
         : describeAdjustment(rules, value, rate);
-  return view.ok ? creditPerson(view, corrected) : explainHeldRules(view, statuses);
+  return view.ok ? creditPerson(view, corrected, author) : explainHeldRules(view, statuses);
 }

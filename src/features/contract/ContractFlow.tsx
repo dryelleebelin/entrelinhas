@@ -9,9 +9,10 @@ import { readContract } from "@/domain/reader/read-contract";
 import { RuleReview } from "@/features/review/RuleReview";
 import type { QuestionKey } from "@/features/simulation/questions";
 import { Simulation } from "@/features/simulation/Simulation";
+import { ShareScreen } from "@/features/share/ShareScreen";
 import { ContractEntry } from "@/features/upload/ContractEntry";
 
-type Screen = "entry" | "review" | "simulation";
+type Screen = "entry" | "review" | "simulation" | "share";
 
 /** O contrato da pessoa vive só aqui, na memória do navegador. */
 export function ContractFlow({ rates }: { rates: PublishedRates }) {
@@ -55,6 +56,18 @@ export function ContractFlow({ rates }: { rates: PublishedRates }) {
     );
   }
 
+  const confirmed = RULE_KEYS.filter((key) => decisions[key]?.kind === "confirmed");
+  const corrected = RULE_KEYS.filter((key) => decisions[key]?.kind === "corrected");
+
+  if (screen === "share") {
+    return (
+      <ShareScreen
+        analysis={{ text, ...settled, confirmed, corrected }}
+        onBack={() => setScreen("simulation")}
+      />
+    );
+  }
+
   return (
     <Simulation
       contract={{ label: "Seu contrato", title: "Seu contrato", text, rules: settled.rules }}
@@ -62,12 +75,18 @@ export function ContractFlow({ rates }: { rates: PublishedRates }) {
       review={{
         statuses: settled.statuses,
         decided: RULE_KEYS.filter((key) => decisions[key] !== undefined),
-        corrected: RULE_KEYS.filter((key) => decisions[key]?.kind === "corrected"),
-        question,
-        onReview: (rule, current) => {
-          setQuestion(current);
-          setRuleToReview(rule);
-          setScreen("review");
+        corrected,
+        owner: {
+          question,
+          onReview: (rule, current) => {
+            setQuestion(current);
+            setRuleToReview(rule);
+            setScreen("review");
+          },
+          onShare: (current) => {
+            setQuestion(current);
+            setScreen("share");
+          },
         },
       }}
     />
