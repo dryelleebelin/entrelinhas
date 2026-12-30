@@ -1,0 +1,13 @@
+{
+  "description": "Contrato simples de casa geminada com cláusulas ordinais, multa de saída integral e nenhuma regra para atraso.",
+  "expected": {
+    "termMonths": { "value": 30, "clause": "4" },
+    "startDate": { "value": "2025-11-01", "clause": "4" },
+    "rentCents": { "value": 175000, "clause": "2" },
+    "dueDay": { "value": 30, "clause": "3" },
+    "adjustment": { "value": { "index": "IGP-M", "everyMonths": 12, "capPercent": null }, "clause": "5" },
+    "late": { "value": null, "clause": null, "why": "absent" },
+    "earlyExit": { "value": { "kind": "rents", "rents": 1, "proportional": false }, "clause": "8" },
+    "noticeDays": { "value": 30, "clause": "9" }
+  }
+}

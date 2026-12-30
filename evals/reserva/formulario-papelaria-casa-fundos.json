@@ -1,0 +1,13 @@
+{
+  "description": "Formulário de papelaria para casa de fundos, com reajuste pelo INPC, multa de atraso sem juros e sem regra de saída antecipada.",
+  "expected": {
+    "termMonths": { "value": 12, "clause": "1" },
+    "startDate": { "value": "2024-08-05", "clause": "1" },
+    "rentCents": { "value": 98000, "clause": "2" },
+    "dueDay": { "value": 5, "clause": "2" },
+    "adjustment": { "value": { "index": "other", "everyMonths": 12, "capPercent": null }, "clause": "3" },
+    "late": { "value": { "finePercent": 2, "monthlyInterestPercent": 0 }, "clause": "4" },
+    "earlyExit": { "value": null, "clause": null, "why": "absent" },
+    "noticeDays": { "value": 30, "clause": "8" }
+  }
+}

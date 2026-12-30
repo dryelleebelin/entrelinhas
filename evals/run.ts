@@ -17,6 +17,7 @@ let failed = false;
 for (const set of chosen.length > 0 ? chosen : SETS) {
   const folder = join(import.meta.dirname, set);
   const files = readdirSync(folder).filter((file) => file.endsWith(".txt"));
+  if (files.length === 0) throw new Error(`Nenhum contrato em ${folder}`);
   const results = files.flatMap((file) => {
     const contract = basename(file, ".txt");
     const text = readFileSync(join(folder, file), "utf8");
