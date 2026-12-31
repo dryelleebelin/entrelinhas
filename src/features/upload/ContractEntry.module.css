@@ -36,10 +36,20 @@
   text-wrap: balance;
 }
 
-.intro p {
-  max-width: 52ch;
-  margin-top: 16px;
-  font-size: 17px;
+.accepted {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 18px;
+  max-width: 60ch;
+  margin: 18px 0 0;
+}
+
+.accepted dt {
+  font-weight: 700;
+}
+
+.accepted dd {
+  margin: 0;
 }
 
 .buttons {
@@ -165,7 +175,7 @@
 
 /* Sem mouse não há como arrastar um arquivo. */
 @media (hover: none) {
-  .hint span {
+  .hint {
     display: none;
   }
 }

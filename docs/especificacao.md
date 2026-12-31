@@ -58,7 +58,7 @@ O projeto não pode ter nenhum custo. Por isso a leitura por IA saiu do site, e 
 
 **Telas**
 1. **Início:** a simulação do contrato de exemplo já funcionando. Não faça uma landing page antes do produto. Acima dela, uma linha com "Usar meu contrato" e a troca entre três exemplos.
-2. **Enviar contrato:** colar texto ou soltar um PDF, com aviso claro sobre privacidade antes do envio.
+2. **Enviar contrato:** colar texto ou soltar um PDF, com aviso claro sobre privacidade antes do envio. A tela diz quais contratos e arquivos servem, e um contrato que pareça comercial ou por temporada recebe aviso (pedidos em 30/12/2026).
 3. **Conferir regras:** cada regra lida ao lado do trecho do contrato. A pessoa confirma, corrige ou marca "não consta".
 4. **Simular:** a tela do protótipo, com o contrato dela.
 5. **Privacidade e limites:** o que é enviado, para onde, por quanto tempo, e que o site não substitui um advogado.
