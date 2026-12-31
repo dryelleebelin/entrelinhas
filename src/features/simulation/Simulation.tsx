@@ -5,10 +5,13 @@ import type { IndexRate } from "@/domain/indexes/accumulated";
 import type { LeaseContract } from "@/domain/lease/contract";
 import type { RuleStatuses } from "@/domain/lease/proof";
 import type { RuleKey } from "@/domain/lease/types";
+import { readDeposit } from "@/domain/reader/read-deposit";
 import { splitParagraphs } from "@/domain/text/paragraphs";
 import { clauseId, ContractSheet, firstLitClause, type SheetNote } from "@/features/sheet/ContractSheet";
 import { locateRules } from "@/features/sheet/locate-rules";
 import { Announcer } from "./Announcer";
+import { describeExitDetails } from "./describe-exit-details";
+import { ExitDetails } from "./ExitDetails";
 import {
   describeQuestion,
   initialValues,
@@ -64,6 +67,9 @@ export function Simulation({ contract, rate, review }: Props) {
 
   const paragraphs = useMemo(() => splitParagraphs(text), [text]);
   const ranges = useMemo(() => locateRules(text, rules), [text, rules]);
+
+  const exitDetails = useMemo(() => describeExitDetails(rules), [rules]);
+  const deposit = useMemo(() => readDeposit(text), [text]);
 
   const settings = rangeFor(question, rules, rate);
   const value = Math.min(settings.max, Math.max(settings.min, values[question]));
@@ -177,6 +183,7 @@ export function Simulation({ contract, rate, review }: Props) {
                 {ownerActions}
               </div>
             </div>
+            {question === "exit" && exitDetails && <ExitDetails details={exitDetails} deposit={deposit} />}
           </>
         ) : (
           <>

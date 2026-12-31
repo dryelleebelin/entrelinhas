@@ -1,0 +1,45 @@
+.details {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #ffffff55;
+  font-size: 15px;
+}
+
+.details h2 {
+  font:
+    600 21px/1.2 var(--font-title),
+    serif;
+}
+
+.details p {
+  max-width: 62ch;
+  margin-top: 8px;
+}
+
+.table {
+  width: 100%;
+  margin: 12px 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 7px 0 7px 12px;
+  border-bottom: 1px solid #ffffff33;
+  font-weight: 400;
+  text-align: right;
+}
+
+.table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.table thead th {
+  font-weight: 700;
+}
+
+.table td:last-child {
+  font-weight: 700;
+}

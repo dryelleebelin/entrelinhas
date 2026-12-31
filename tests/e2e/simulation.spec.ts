@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => {
 
 test("cada pergunta mostra a conta e acende as cláusulas que a geraram", async ({ page }) => {
   await expect(headline(page)).toHaveText("Sair no fim de novembro de 2026 custa R$ 5.040,00.");
-  await expect(page.getByText("R$ 7.200,00")).toBeVisible();
+  await expect(page.getByRole("definition").first()).toHaveText("R$ 7.200,00");
   expect(await litClauses(page)).toEqual(["1.", "2.", "5.", "6."]);
 
   await question(page, "E se eu atrasar?").click();
