@@ -6,9 +6,11 @@ import type { LeaseContract } from "@/domain/lease/contract";
 import type { RuleStatuses } from "@/domain/lease/proof";
 import type { RuleKey } from "@/domain/lease/types";
 import { readDeposit } from "@/domain/reader/read-deposit";
+import { detectLeaseKind } from "@/domain/text/lease-kind";
 import { splitParagraphs } from "@/domain/text/paragraphs";
 import { clauseId, ContractSheet, firstLitClause, type SheetNote } from "@/features/sheet/ContractSheet";
 import { locateRules } from "@/features/sheet/locate-rules";
+import { LeaseKindNotice } from "@/features/site/LeaseKindNotice";
 import { Announcer } from "./Announcer";
 import { describeExitDetails } from "./describe-exit-details";
 import { ExitDetails } from "./ExitDetails";
@@ -69,6 +71,7 @@ export function Simulation({ contract, rate, review }: Props) {
   const ranges = useMemo(() => locateRules(text, rules), [text, rules]);
 
   const exitDetails = useMemo(() => describeExitDetails(rules), [rules]);
+  const leaseKind = useMemo(() => detectLeaseKind(text), [text]);
   const deposit = useMemo(() => readDeposit(text), [text]);
 
   const settings = rangeFor(question, rules, rate);
@@ -117,6 +120,7 @@ export function Simulation({ contract, rate, review }: Props) {
     <main className={styles.layout}>
       {/* O Firefox pararia no painel com o Tab, porque ele rola. Os controles de dentro já bastam. */}
       <section className={styles.panel} aria-label="Simulação" tabIndex={-1}>
+        {leaseKind && <LeaseKindNotice id="tipo-do-contrato" kind={leaseKind} />}
         <div className={styles.questions} role="group" aria-label="Situação">
           {QUESTIONS.map((key) => (
             <button key={key} type="button" aria-pressed={key === question} onClick={() => setQuestion(key)}>
@@ -125,7 +129,12 @@ export function Simulation({ contract, rate, review }: Props) {
           ))}
         </div>
 
-        <h1 ref={title} tabIndex={-1} className={styles.headline}>
+        <h1
+          ref={title}
+          tabIndex={-1}
+          className={styles.headline}
+          aria-describedby={leaseKind ? "tipo-do-contrato" : undefined}
+        >
           {view.headline}
         </h1>
         <Announcer message={summary} />

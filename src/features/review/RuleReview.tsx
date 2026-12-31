@@ -5,9 +5,11 @@ import { flushSync } from "react-dom";
 import { nextUndecided, type Decision, type Decisions } from "@/domain/lease/decisions";
 import type { RuleStatuses } from "@/domain/lease/proof";
 import { RULE_KEYS, type Clause, type LeaseRules, type RuleKey, type RuleValues } from "@/domain/lease/types";
+import { detectLeaseKind } from "@/domain/text/lease-kind";
 import { splitParagraphs } from "@/domain/text/paragraphs";
 import { clauseId, ContractSheet, firstLitClause } from "@/features/sheet/ContractSheet";
 import { locateRules } from "@/features/sheet/locate-rules";
+import { LeaseKindNotice } from "@/features/site/LeaseKindNotice";
 import { describeRule, RULE_TITLES } from "./describe-rule";
 import { RuleForm } from "./RuleForm";
 import styles from "./RuleReview.module.css";
@@ -55,6 +57,7 @@ export function RuleReview(props: Props) {
 
   const paragraphs = useMemo(() => splitParagraphs(text), [text]);
   const ranges = useMemo(() => locateRules(text, read), [text, read]);
+  const leaseKind = useMemo(() => detectLeaseKind(text), [text]);
   const decided = RULE_KEYS.filter((key) => decisions[key] !== undefined).length;
   const progress = `${decided} de ${RULE_KEYS.length} regras conferidas`;
 
@@ -149,9 +152,15 @@ export function RuleReview(props: Props) {
   return (
     <main className={styles.layout}>
       <section className={styles.panel} aria-label="Conferência">
-        <h1 ref={title} tabIndex={-1} className={styles.title}>
+        <h1
+          ref={title}
+          tabIndex={-1}
+          className={styles.title}
+          aria-describedby={leaseKind ? "tipo-do-contrato" : undefined}
+        >
           Confira o que lemos no contrato.
         </h1>
+        {leaseKind && <LeaseKindNotice id="tipo-do-contrato" kind={leaseKind} />}
         <p className={styles.lead}>
           A leitura procura as frases mais comuns e pode errar. Compare cada regra com o trecho aceso na
           folha.

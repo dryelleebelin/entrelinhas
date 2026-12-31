@@ -102,6 +102,30 @@ test("a folha não traz o cabeçalho das páginas, e cada linha da tabela fica n
   await expect(headline(page)).toHaveText("Sair no fim de novembro de 2026 custa R$ 3.150,00.");
 });
 
+for (const [title, name] of [
+  ["CONTRATO DE LOCAÇÃO COMERCIAL", "comercial"],
+  ["CONTRATO DE LOCAÇÃO POR TEMPORADA", "por temporada"],
+] as const) {
+  test(`contrato ${name} recebe aviso, mas a pessoa pode seguir`, async ({ page }) => {
+    const notice = page.getByText(`Este contrato parece ser de aluguel ${name}.`);
+    await sheet(page).fill([title, ...LEASE.slice(1)].join("\n"));
+    await read(page).click();
+    await expect(notice).toBeInViewport({ ratio: 1 });
+    await expectAccessible(page);
+    await page.getByRole("button", { name: "Simular" }).click();
+    await expect(notice).toBeInViewport({ ratio: 1 });
+    await expect(headline(page)).toHaveText("Sair no fim de novembro de 2026 custa R$ 3.150,00.");
+    await expectAccessible(page);
+  });
+}
+
+test("contrato de moradia não recebe aviso, mesmo proibindo o uso comercial", async ({ page }) => {
+  await sheet(page).fill([...LEASE, "4. É vedado o uso comercial e a locação por temporada."].join("\n"));
+  await read(page).click();
+  await expect(headline(page)).toHaveText("Confira o que lemos no contrato.");
+  await expect(page.getByText("Este contrato parece ser")).toHaveCount(0);
+});
+
 test("o PDF pode ser solto na folha", async ({ page }) => {
   const data = await page.evaluateHandle(
     (bytes) => {
