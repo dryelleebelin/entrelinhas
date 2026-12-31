@@ -9,6 +9,8 @@ const DISCOUNT = /descont|abat|abono|bonific|bonus|deduc|dispensad|incentivo|adi
 const NOT_RENT = new RegExp(
   `primeir[oa] (?:pagamento|parcela|aluguel|mes)|\\bao custo|limpeza|manutenc|cauc|garanti|deposit|multa|penalid|indeniz|condomini|iptu|taxa|seguro|agua|energia|\\batras|${DISCOUNT.source}`,
 );
+/** A soma do mês junta o aluguel a outras cobranças. */
+const SUM = /\btotal\b|\bsom(?:a|am|ados?)\b/;
 const OTHER_BILLS = /cauc|garanti|multa|condomini|iptu|taxa|seguro|\bagua|\bluz\b|energia/;
 const MONTHLY = "(?:mensa|por mes|ao mes|(?:cada|todo) mes|todos os meses)";
 
@@ -32,9 +34,12 @@ export function readRent(sentence: Sentence): Candidate<number>[] {
   const before = folded.slice(isNamed ? Math.max(0, match.index - 40) : 0, end);
   const after = folded.slice(end, end + 30).split(/[,;(]/)[0] ?? "";
   if (NOT_RENT.test(before) || /\bde (?:condomini|iptu|taxa|cauc|multa|descont)/.test(after)) return [];
+  if (SUM.test(before) && (!/alugue/.test(match[0]) || /encargo/.test(before))) return [];
   const isMonthly = find(MONTHLY, folded) !== null;
   const isDefinition =
-    /alugue[^.;]{0,20}\b(?:e|sera|fica|de|no valor)\b/.test(folded) || !/alugue/.test(match[0]);
+    /alugue[^.;]{0,20}\b(?:e|sera|fica|de|no valor)\b/.test(folded) ||
+    /^aluguel(?: mensal)?\s*:?\s*r\$/.test(folded) ||
+    !/alugue/.test(match[0]);
   return [
     {
       value: toCents(quantity(match[1] ?? match[2])),
