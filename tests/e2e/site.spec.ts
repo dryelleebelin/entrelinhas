@@ -58,8 +58,10 @@ test("a simulação inteira funciona só com o teclado, na ordem da tela", async
       }),
     );
   }
-  // O Safari, de fábrica, não para em links com o Tab. A ordem do resto é a mesma.
-  const links = browserName === "webkit" ? [] : ["A"];
+  // O Safari, de fábrica, não para em links com o Tab, e o WebKit do Playwright só para neles no Linux.
+  // A ordem do resto é a mesma.
+  const skipsLinks = browserName === "webkit" && process.platform !== "linux";
+  const links = skipsLinks ? [] : ["A"];
   const order = [...links, "SELECT", "BUTTON", "BUTTON", "BUTTON", "INPUT", "BUTTON"];
   expect(names.slice(0, order.length)).toEqual(order);
   expect(names.slice(0, order.length).join()).not.toContain("sem foco visível");
