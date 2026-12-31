@@ -83,10 +83,17 @@ export function ContractEntry({ initialText, onSubmit }: Props) {
     >
       <div className={styles.intro}>
         <h1>Cole seu contrato ou envie o PDF.</h1>
-        <p>
-          Vale para aluguel residencial. Se o contrato está em papel, digite só as cláusulas de prazo, valor,
-          reajuste, atraso e saída.
-        </p>
+        <dl className={styles.accepted}>
+          <dt>Serve</dt>
+          <dd>Aluguel de casa ou apartamento para morar, com prazo definido.</dd>
+          <dt>Não serve</dt>
+          <dd>Aluguel comercial ou por temporada, compra e venda, trabalho e outros contratos.</dd>
+          <dt>Arquivo</dt>
+          <dd>
+            PDF com texto, de até 4 MB. Se está no Word, copie e cole. Se está em papel ou foto, digite as
+            cláusulas de prazo, valor, reajuste, atraso e saída.
+          </dd>
+        </dl>
         <div className={styles.buttons}>
           <button
             type="button"
@@ -97,9 +104,7 @@ export function ContractEntry({ initialText, onSubmit }: Props) {
           >
             {isOpening ? "Lendo o PDF" : "Escolher PDF"}
           </button>
-          <span className={styles.hint}>
-            Até 4 MB. <span>Também dá para soltar o arquivo na folha.</span>
-          </span>
+          <span className={styles.hint}>Também dá para soltar o arquivo na folha.</span>
         </div>
         <input
           ref={fileInput}

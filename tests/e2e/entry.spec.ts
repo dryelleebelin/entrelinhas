@@ -30,6 +30,16 @@ test.beforeEach(async ({ page }) => {
   await expect(headline(page)).toHaveText("Cole seu contrato ou envie o PDF.");
 });
 
+test("antes do envio, a tela diz quais contratos e arquivos servem", async ({ page }) => {
+  const answer = (term: string) => page.locator("dt", { hasText: new RegExp(`^${term}$`) }).locator("+ dd");
+  await expect(answer("Serve")).toContainText("Aluguel de casa ou apartamento para morar");
+  await expect(answer("Não serve")).toContainText("Aluguel comercial ou por temporada");
+  await expect(answer("Não serve")).toContainText("compra e venda");
+  await expect(answer("Arquivo")).toContainText("PDF com texto, de até 4 MB");
+  await expect(answer("Arquivo")).toContainText("Word");
+  await expect(page.getByRole("button", { name: "Escolher PDF" })).toBeInViewport({ ratio: 1 });
+});
+
 test("o texto colado é lido no navegador, sem nenhum envio", async ({ page }) => {
   const sent: string[] = [];
   page.on("request", (request) => {
