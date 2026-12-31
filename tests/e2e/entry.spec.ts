@@ -52,6 +52,46 @@ test("o PDF vira texto na folha e segue para a simulação", async ({ page }) =>
   await expect(headline(page)).toHaveText("Sair no fim de novembro de 2026 custa R$ 3.150,00.");
 });
 
+test("a folha não traz o cabeçalho das páginas, e cada linha da tabela fica na sua", async ({ page }) => {
+  const [title = "", tenant = "", term = "", , exit = ""] = LEASE;
+  const withHeader = (number: number, body: Parameters<typeof createPdf>[0][number]) => [
+    ...body,
+    { text: "IMOBILIÁRIA MODELO", x: 220, y: 815 },
+    { text: `Página ${number}`, x: 480, y: 30 },
+  ];
+  const row = (y: number, name: string, amount: string) => [
+    { text: name, x: 50, y },
+    { text: amount, x: 250, y },
+  ];
+  await choosePdf(
+    page,
+    createPdf([
+      withHeader(1, [title, tenant, term, "2. O locatário pagará todo mês, no dia 5:"]),
+      withHeader(2, [
+        ...row(780, "Aluguel", "R$ 1.500,00"),
+        ...row(760, "Condomínio", "R$ 400,00"),
+        ...row(740, "Total mensal", "R$ 1.900,00"),
+        { text: exit, x: 50, y: 710 },
+      ]),
+    ]),
+  );
+  await expect(sheet(page)).toHaveValue(
+    [
+      title,
+      tenant,
+      term,
+      "2. O locatário pagará todo mês, no dia 5:",
+      "Aluguel R$ 1.500,00",
+      "Condomínio R$ 400,00",
+      "Total mensal R$ 1.900,00",
+      exit,
+    ].join("\n"),
+  );
+  await read(page).click();
+  await page.getByRole("button", { name: "Simular" }).click();
+  await expect(headline(page)).toHaveText("Sair no fim de novembro de 2026 custa R$ 3.150,00.");
+});
+
 test("o PDF pode ser solto na folha", async ({ page }) => {
   const data = await page.evaluateHandle(
     (bytes) => {

@@ -1,6 +1,7 @@
 import "server-only";
-import { extractText, getDocumentProxy } from "unpdf";
+import { extractTextItems, getDocumentProxy } from "unpdf";
 import { MAX_PDF_BYTES, tidyExtractedText, type PdfTextResult } from "@/domain/text/pdf";
+import { layoutPdfText } from "@/domain/text/pdf-layout";
 import { logError } from "@/server/log";
 
 const SIGNATURE = "%PDF-";
@@ -16,8 +17,8 @@ export async function extractPdfText(bytes: Uint8Array): Promise<PdfTextResult> 
   try {
     const pdf = await getDocumentProxy(bytes, { verbosity: 0 });
     try {
-      const { text } = await extractText(pdf, { mergePages: true });
-      const tidy = tidyExtractedText(text);
+      const { items } = await extractTextItems(pdf);
+      const tidy = tidyExtractedText(layoutPdfText(items));
       return tidy === "" ? { ok: false, reason: "no-text" } : { ok: true, text: tidy };
     } finally {
       await pdf.loadingTask.destroy();
