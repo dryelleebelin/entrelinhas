@@ -89,10 +89,16 @@ test("a tabela aparece só na pergunta sobre sair, e cabe em todas as larguras",
   await expect(details(page)).toHaveCount(0);
 });
 
-test("no computador, a tabela é alcançável com a folha no meio da tela", async ({ page, isMobile }) => {
+test("no computador, a tabela é alcançável só com o teclado", async ({ page, isMobile }) => {
   test.skip(isMobile, "no celular o painel não fica preso à tela");
   await page.setViewportSize({ width: 1280, height: 600 });
   await simulate(page);
-  await details(page).getByText("Além da multa").scrollIntoViewIfNeeded();
-  await expect(details(page).getByText("Além da multa")).toBeInViewport({ ratio: 1 });
+  const end = details(page).getByText("Além da multa");
+  await expect(end).not.toBeInViewport();
+  await page.getByRole("button", { name: "Conferir com o texto" }).focus();
+  for (let press = 0; press < 3; press += 1) {
+    await page.keyboard.press("PageDown");
+    await page.waitForTimeout(300); // a rolagem do navegador é animada
+  }
+  await expect(end).toBeInViewport({ ratio: 1 });
 });

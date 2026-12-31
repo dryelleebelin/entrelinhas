@@ -115,7 +115,8 @@ export function Simulation({ contract, rate, review }: Props) {
 
   return (
     <main className={styles.layout}>
-      <section className={styles.panel} aria-label="Simulação">
+      {/* O Firefox pararia no painel com o Tab, porque ele rola. Os controles de dentro já bastam. */}
+      <section className={styles.panel} aria-label="Simulação" tabIndex={-1}>
         <div className={styles.questions} role="group" aria-label="Situação">
           {QUESTIONS.map((key) => (
             <button key={key} type="button" aria-pressed={key === question} onClick={() => setQuestion(key)}>
