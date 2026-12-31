@@ -65,6 +65,7 @@ Os erros dessa medição foram corrigidos com teste, mas a versão corrigida nã
 
 - Só trata de aluguel residencial e olha oito regras do contrato.
 - PDF escaneado não tem texto para ler. O site avisa e oferece colar.
+- O cabeçalho e o rodapé do PDF só saem do texto quando se repetem nas páginas. Num contrato de uma página, eles ficam.
 - A lei manda calcular a multa proporcional, mas não traz a fórmula. O site usa `multa × meses que faltam ÷ prazo`.
 - A máscara de dados pessoais segue padrões e pode deixar algo passar.
 - Os contratos da avaliação são fictícios, escritos por IA. Contratos reais podem ser mais difíceis.

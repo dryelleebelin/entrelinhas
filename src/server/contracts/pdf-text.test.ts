@@ -15,6 +15,28 @@ describe("extractPdfText", () => {
     });
   });
 
+  test("tira o cabeçalho repetido e separa as linhas da tabela", async () => {
+    const page = (number: number, ...body: { text: string; x: number; y: number }[]) => [
+      { text: "MODELO DE CONTRATO", x: 200, y: 810 },
+      ...body,
+      { text: `Página ${number}`, x: 480, y: 30 },
+    ];
+    const pdf = createPdf([
+      page(1, { text: "1. O locatário pagará:", x: 50, y: 760 }),
+      page(
+        2,
+        { text: "Aluguel", x: 50, y: 760 },
+        { text: "R$ 900,00", x: 250, y: 760 },
+        { text: "Condomínio", x: 50, y: 740 },
+        { text: "R$ 200,00", x: 250, y: 740 },
+      ),
+    ]);
+    expect(await extractPdfText(pdf)).toEqual({
+      ok: true,
+      text: "1. O locatário pagará:\nAluguel R$ 900,00\nCondomínio R$ 200,00",
+    });
+  });
+
   test("PDF escaneado, sem texto, tem resposta própria", async () => {
     expect(await extractPdfText(createPdf([[]]))).toEqual({ ok: false, reason: "no-text" });
   });

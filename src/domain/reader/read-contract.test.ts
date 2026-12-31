@@ -520,6 +520,31 @@ describe("vocabulário de outros modelos de contrato", () => {
     expect([rules.rentCents.value, rules.dueDay.value]).toEqual([cents, day]);
   });
 
+  test("numa tabela de valores, o total do mês não é o aluguel", () => {
+    const table = [
+      "CLÁUSULA 3ª - DOS VALORES E DO PAGAMENTO",
+      "3.1. O locatário pagará mensalmente os seguintes valores:",
+      "Aluguel proporcional do primeiro mês R$ 1.200,00",
+      "Aluguel R$ 2.400,00",
+      "Condomínio R$ 480,00",
+      "IPTU (parcela mensal) R$ 120,00",
+      "Total mensal R$ 3.000,00",
+    ];
+    expect(read(...table).rentCents).toMatchObject({ value: 240_000, excerpt: "Aluguel R$ 2.400,00" });
+  });
+
+  test.each([
+    "Total mensal: R$ 3.000,00.",
+    "O valor mensal total é de R$ 3.000,00.",
+    "O aluguel e os encargos somam o total mensal de R$ 3.000,00.",
+  ])("soma de cobranças sozinha não vira aluguel: %s", (line) => {
+    expect(read(`3. ${line}`).rentCents.value).toBeNull();
+  });
+
+  test("o total do próprio aluguel continua sendo o aluguel", () => {
+    expect(read("3. O valor total do aluguel mensal é de R$ 2.400,00.").rentCents.value).toBe(240_000);
+  });
+
   test("condomínio e IPTU mensais não são o aluguel", () => {
     expect(
       read("4. O locatário pagará o condomínio, de R$ 300,00 mensais, e o IPTU, de R$ 90,00 por mês.")
