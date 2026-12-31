@@ -21,7 +21,8 @@ const startsLowercase = (text: string) => /^\p{Ll}/u.test(text);
 const MAX_EDGE_LINES = 4;
 const SAME_HEIGHT = 2;
 
-type PageLine = { y: number; text: string };
+/** `parts` alterna texto e número, já separados: cada linha é comparada com as de todas as páginas. */
+type PageLine = { y: number; text: string; parts: string[] };
 
 function linesFromTop(page: PdfPiece[]): PageLine[] {
   const rows: { y: number; pieces: PdfPiece[] }[] = [];
@@ -32,19 +33,17 @@ function linesFromTop(page: PdfPiece[]): PageLine[] {
   }
   return rows
     .sort((a, b) => b.y - a.y)
-    .map(({ y, pieces }) => ({
-      y,
-      text: pieces
+    .map(({ y, pieces }) => {
+      const text = pieces
         .sort((a, b) => a.x - b.x)
         .map(({ str }) => str.trim())
-        .join(" "),
-    }));
+        .join(" ");
+      return { y, text, parts: text.split(/(\d+)/) };
+    });
 }
 
 /** O mesmo texto, em que só o número da página pode mudar. */
-function isSameText(a: string, b: string, pagesApart: number): boolean {
-  const left = a.split(/(\d+)/);
-  const right = b.split(/(\d+)/);
+function isSameText(left: string[], right: string[], pagesApart: number): boolean {
   return (
     left.length === right.length &&
     left.every((part, index) => {
@@ -58,10 +57,12 @@ function isSameText(a: string, b: string, pagesApart: number): boolean {
 function countRepeated(edges: PageLine[][], page: number): number {
   const own = edges[page] ?? [];
   const needed = Math.max(2, Math.ceil(edges.length / 2));
-  const firstUnique = own.findIndex(({ y, text }) => {
+  const firstUnique = own.findIndex(({ y, text, parts }) => {
     if (isClauseLabel(text)) return true;
     const pages = edges.filter((lines, other) =>
-      lines.some((line) => Math.abs(line.y - y) <= SAME_HEIGHT && isSameText(text, line.text, other - page)),
+      lines.some(
+        (line) => Math.abs(line.y - y) <= SAME_HEIGHT && isSameText(parts, line.parts, other - page),
+      ),
     );
     return pages.length < needed;
   });
@@ -71,9 +72,11 @@ function countRepeated(edges: PageLine[][], page: number): number {
 
 /** Alturas do cabeçalho e do rodapé de cada página. */
 function findRepeatedHeights(pages: PdfPiece[][]): number[][] {
-  const fromTop = pages.map(linesFromTop);
-  const fromBottom = fromTop.map((lines) => lines.toReversed());
-  return fromTop.map((lines, page) => {
+  const allLines = pages.map(linesFromTop);
+  // Só as bordas são comparadas. A página inteira deixaria um arquivo de muitas páginas lento.
+  const fromTop = allLines.map((lines) => lines.slice(0, MAX_EDGE_LINES + 1));
+  const fromBottom = allLines.map((lines) => lines.slice(-MAX_EDGE_LINES - 1).reverse());
+  return allLines.map((lines, page) => {
     const top = countRepeated(fromTop, page);
     const bottom = countRepeated(fromBottom, page);
     if (top + bottom >= lines.length) return [];
