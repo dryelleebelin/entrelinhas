@@ -115,7 +115,7 @@ simulateAdjustment(rules, percent): { newRentCents; extraPerYearCents; clauses; 
 Teste também prazo zero, mês maior que o prazo, multa em valor fixo, contrato já proporcional, regras ausentes e virada de ano nas datas.
 
 ### Leitura por IA
-- O PDF vira texto no servidor, com `unpdf`. PDF escaneado, sem texto, recebe uma mensagem clara e a opção de colar. Limite de 4 MB, porque a função da Vercel aceita até 4,5 MB por requisição.
+- O PDF vira texto no servidor, com `unpdf`. O cabeçalho e o rodapé repetidos saem, e cada linha de tabela fica na sua (pedido em 30/12/2026). PDF escaneado, sem texto, recebe uma mensagem clara e a opção de colar. Limite de 4 MB, porque a função da Vercel aceita até 4,5 MB por requisição.
 - Antes do envio, mascare CPF, RG, telefone, e-mail e dados bancários, e mostre à pessoa o texto como será enviado.
 - Use o SDK oficial `@anthropic-ai/sdk`, com `messages.parse()`, `zodOutputFormat` de `@anthropic-ai/sdk/helpers/zod` e `output_config`. Se existir a skill `claude-api`, carregue antes de escrever esta parte e siga as recomendações dela, inclusive para recusas e modelo reserva.
 - Modelo em variável de ambiente, começando por `claude-opus-5-6`, com o esforço definido explicitamente. Esse modelo exige retenção de 30 dias pela Anthropic: escreva isso na página de privacidade.
