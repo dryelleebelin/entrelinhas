@@ -29,6 +29,17 @@ test("outras formas do mesmo valor", () => {
   expect(describeRule("earlyExit", fixed, "proven", undefined).value).toBe(
     "R$\u00a06.000,00, com desconto pelo tempo",
   );
+  const waived = (noticeDays: number | null) =>
+    clause(
+      { kind: "rents", rents: 3, proportional: true, waiver: { afterMonths: 12, noticeDays } } as const,
+      "9.1",
+    );
+  expect(describeRule("earlyExit", waived(30), "proven", undefined).value).toBe(
+    "3 aluguéis, com desconto pelo tempo, sem multa após 12 meses com aviso de 30 dias",
+  );
+  expect(describeRule("earlyExit", waived(null), "proven", undefined).value).toBe(
+    "3 aluguéis, com desconto pelo tempo, sem multa após 12 meses",
+  );
 });
 
 test("diz o estado da regra sem depender da cor", () => {

@@ -193,14 +193,6 @@ describe("saída antecipada", () => {
     expect(rules.earlyExit).toMatchObject({ value: null, number: "5" });
   });
 
-  test("isenção depois de certo tempo muda a conta, então não vira valor", () => {
-    const rules = read(
-      "5. Na devolução antecipada, o locatário pagará multa de três aluguéis.",
-      "Parágrafo único. Após 12 meses, o locatário fica isento da multa.",
-    );
-    expect(rules.earlyExit).toMatchObject({ value: null, number: "5" });
-  });
-
   test("multa por infração ou atraso não é multa de saída", () => {
     const rules = read(
       "4. O atraso gera multa de 10% e juros de 1% ao mês.",

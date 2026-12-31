@@ -14,7 +14,7 @@ export const EXIT =
 
 /** Sair antes do fim: é isso que gera a multa de saída. */
 export const EARLY = new RegExp(
-  `antecipad|desist|antes do tempo|durante o prazo|antes d[eoa]s?\\b[^.;]{0,45}(?:prazo|periodo|\\bfim\\b|termino|final|encerr|venc|\\bmes(?:es)?\\b|\\banos?\\b|\\bdata\\b|contrat|${DATE}|${MONTH_NAME})`,
+  `antecipad|desist|antes do tempo|durante o prazo|nos primeiros\\b[^.;]{0,30}\\bmes|antes d[eoa]s?\\b[^.;]{0,45}(?:prazo|periodo|\\bfim\\b|termino|final|encerr|venc|\\bmes(?:es)?\\b|\\banos?\\b|\\bdata\\b|contrat|${DATE}|${MONTH_NAME})`,
 );
 
 /** Multa por descumprir outra coisa: não é a de saída nem a de atraso. */

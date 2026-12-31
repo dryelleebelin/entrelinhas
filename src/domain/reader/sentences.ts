@@ -15,7 +15,7 @@ export type Sentence = {
   heading: string;
 };
 
-const ORDINALS: Record<string, number> = {
+export const ORDINALS: Record<string, number> = {
   primeira: 1,
   segunda: 2,
   terceira: 3,

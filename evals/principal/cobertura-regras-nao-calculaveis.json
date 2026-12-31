@@ -28,9 +28,13 @@
       "why": "A multa de mora varia em faixas conforme os dias de atraso."
     },
     "earlyExit": {
-      "value": null,
-      "clause": "12",
-      "why": "A multa deixa de existir depois de certo mês do contrato."
+      "value": {
+        "kind": "rents",
+        "rents": 3,
+        "proportional": false,
+        "waiver": { "afterMonths": 24, "noticeDays": null }
+      },
+      "clause": "12"
     },
     "noticeDays": {
       "value": 90,

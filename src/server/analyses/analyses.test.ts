@@ -7,7 +7,12 @@ import { analyses } from "@/server/db/schema";
 import { createTestDatabase } from "../../../tests/support/database";
 import { deleteAnalysis, findAnalysis, saveAnalysis } from "./analyses";
 
-const text = "1. O prazo da locação é de 30 meses.\n2. O aluguel é de R$ 2.400,00 por mês.";
+const text = [
+  "1. O prazo da locação é de 30 meses.",
+  "2. O aluguel é de R$ 2.400,00 por mês.",
+  "3. Na devolução antecipada, a multa é de três aluguéis.",
+  "3.1. Após 12 meses, o locatário fica isento da multa, desde que avise com 30 dias de antecedência.",
+].join("\n");
 const rules = readContract(text);
 const analysis: SharedAnalysis = {
   text,

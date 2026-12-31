@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { absent, clause, referenceRules } from "@/domain/lease/fixtures";
+import type { Penalty, Waiver } from "@/domain/lease/types";
 import { describeAdjustment, describeExit, describeLate } from "./describe";
 
 const plain = (value: unknown) => JSON.parse(JSON.stringify(value).replaceAll("\u00a0", " "));
@@ -65,6 +66,60 @@ describe("sair antes", () => {
     const view = plain(describeExit(rules, 9));
     expect(view.suggestion).toBe("O contrato já calcula de forma proporcional.");
     expect(view.formulaNote).toBeNull();
+  });
+});
+
+const waivedRules = (waiver: Waiver, proportional = true) => ({
+  ...referenceRules,
+  earlyExit: {
+    ...clause<Penalty>({ kind: "rents", rents: 3, proportional, waiver }, "5"),
+    excerpt: "isento dessa multa, desde que avise por escrito",
+  },
+});
+
+describe("sair antes, com isenção depois de 12 meses", () => {
+  const rules = waivedRules({ afterMonths: 12, noticeDays: 30 });
+  const condition =
+    "Depois de 12 meses, a multa é zero, desde que você avise por escrito com 30 dias de antecedência.";
+
+  test("antes disso, cobra a multa e avisa que ela vai acabar", () => {
+    expect(plain(describeExit(rules, 9))).toMatchObject({
+      headline: "Sair no fim de novembro de 2026 custa R$ 5.040,00.",
+      suggestion: `O contrato já calcula de forma proporcional. ${condition}`,
+    });
+  });
+
+  test("depois, mostra o zero com aviso e a multa sem aviso", () => {
+    expect(plain(describeExit(rules, 12))).toMatchObject({
+      headline: "Sair no fim de fevereiro de 2027, com aviso, não tem multa.",
+      amounts: [
+        { label: "Sem o aviso", value: "R$ 4.320,00" },
+        { label: "Com aviso de 30 dias", value: "R$ 0,00" },
+      ],
+      suggestion: condition,
+      formula: "3 aluguéis × 18 meses que faltam ÷ 30",
+      formulaNote: "se você não avisar",
+    });
+  });
+
+  test("isenção sem aviso não fala em aviso", () => {
+    const view = plain(describeExit(waivedRules({ afterMonths: 12, noticeDays: null }), 12));
+    expect(view).toMatchObject({
+      headline: "Sair no fim de fevereiro de 2027 não tem multa.",
+      amounts: [
+        { label: "Sem a isenção", value: "R$ 4.320,00" },
+        { label: "O que o contrato cobra", value: "R$ 0,00" },
+      ],
+      suggestion: "Depois de 12 meses, a multa é zero.",
+    });
+  });
+
+  test("multa cheia sem o aviso ainda mostra a conta proporcional", () => {
+    const full = waivedRules({ afterMonths: 12, noticeDays: 30 }, false);
+    expect(plain(describeExit(full, 12))).toMatchObject({
+      amounts: [{ value: "R$ 7.200,00" }, { value: "R$ 0,00" }],
+      suggestion: `${condition} Sem o aviso, a conta proporcional dá R$ 4.320,00.`,
+    });
   });
 });
 

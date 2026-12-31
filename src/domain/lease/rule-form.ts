@@ -1,6 +1,6 @@
 import { isIsoDate } from "./dates";
 import { formatNumber } from "./text";
-import type { Adjustment, LateFee, Penalty, PriceIndex, RuleKey, RuleValues } from "./types";
+import type { Adjustment, LateFee, Penalty, PriceIndex, RuleKey, RuleValues, Waiver } from "./types";
 
 export type FormFields = Record<string, string>;
 export type FormResult<T> = { ok: true; value: T } | { ok: false; field: string; message: string };
@@ -45,6 +45,23 @@ function readWhole(fields: FormFields, field: string, min: number, max: number, 
 const readCents = (fields: FormFields) =>
   Math.round(read(fields, "amount", 0.01, 10_000_000, "Escreva um valor em reais, como 2.400,00.") * 100);
 
+const isFilled = (fields: FormFields, field: string) => (fields[field] ?? "").trim() !== "";
+
+function readWaiver(fields: FormFields): Waiver | null {
+  if (!isFilled(fields, "waivedAfter")) return null;
+  const afterMonths = readWhole(
+    fields,
+    "waivedAfter",
+    1,
+    MAX_MONTHS,
+    "Escreva um número inteiro de meses, como 12, ou deixe vazio.",
+  );
+  const noticeDays = isFilled(fields, "waiverNotice")
+    ? readWhole(fields, "waiverNotice", 0, 365, "Escreva um número inteiro de dias, ou deixe vazio.")
+    : null;
+  return { afterMonths, noticeDays };
+}
+
 type Form<T> = { toFields: (value: T | null) => FormFields; parse: (fields: FormFields) => T };
 
 const forms: { [Key in RuleKey]: Form<RuleValues[Key]> } = {
@@ -84,8 +101,7 @@ const forms: { [Key in RuleKey]: Form<RuleValues[Key]> } = {
         MAX_MONTHS,
         "Escreva de quantos em quantos meses, como 12.",
       );
-      const hasCap = (fields.cap ?? "").trim() !== "";
-      const capPercent = hasCap
+      const capPercent = isFilled(fields, "cap")
         ? read(fields, "cap", 0, 100, "Escreva o teto em %, de 0 a 100, ou deixe vazio.")
         : null;
       return { index, everyMonths, capPercent };
@@ -113,12 +129,19 @@ const forms: { [Key in RuleKey]: Form<RuleValues[Key]> } = {
       rents: value?.kind === "rents" ? formatNumber(value.rents) : "",
       amount: value?.kind === "fixed" ? formatMoney(value.amountCents) : "",
       proportional: value?.proportional ? "yes" : "",
+      waivedAfter: value?.waiver ? String(value.waiver.afterMonths) : "",
+      waiverNotice: value?.waiver?.noticeDays == null ? "" : String(value.waiver.noticeDays),
     }),
     parse: (fields) => {
-      const proportional = fields.proportional === "yes";
-      if (fields.kind === "fixed") return { kind: "fixed", amountCents: readCents(fields), proportional };
-      const rents = read(fields, "rents", 0.01, 100, "Escreva quantos aluguéis, como 3 ou 1,5.");
-      return { kind: "rents", rents, proportional };
+      const amount =
+        fields.kind === "fixed"
+          ? ({ kind: "fixed", amountCents: readCents(fields) } as const)
+          : ({
+              kind: "rents",
+              rents: read(fields, "rents", 0.01, 100, "Escreva quantos aluguéis, como 3 ou 1,5."),
+            } as const);
+      const waiver = readWaiver(fields);
+      return { ...amount, proportional: fields.proportional === "yes", ...(waiver && { waiver }) };
     },
   },
   noticeDays: {

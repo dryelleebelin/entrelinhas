@@ -1,9 +1,12 @@
 /** Uma regra lida do contrato. `null` quer dizer que ela não consta. */
 export type Clause<T> = { value: T | null; excerpt: string | null; number: string | null };
 
+/** A multa acaba depois de certo tempo. `noticeDays: null` quer dizer que não depende de aviso. */
+export type Waiver = { afterMonths: number; noticeDays: number | null };
+
 export type Penalty =
-  | { kind: "rents"; rents: number; proportional: boolean }
-  | { kind: "fixed"; amountCents: number; proportional: boolean };
+  | { kind: "rents"; rents: number; proportional: boolean; waiver?: Waiver }
+  | { kind: "fixed"; amountCents: number; proportional: boolean; waiver?: Waiver };
 
 export type PriceIndex = "IPCA" | "IGP-M" | "other";
 export type Adjustment = { index: PriceIndex; everyMonths: number; capPercent: number | null };

@@ -5,9 +5,13 @@ import { RULE_KEYS, type Clause, type LeaseRules } from "@/domain/lease/types";
 const clauseOf = <T>(value: z.ZodType<T>): z.ZodType<Clause<T>> =>
   z.object({ value: value.nullable(), excerpt: z.string().nullable(), number: z.string().nullable() });
 
+const penaltyTerms = {
+  proportional: z.boolean(),
+  waiver: z.object({ afterMonths: z.number(), noticeDays: z.number().nullable() }).exactOptional(),
+};
 const penalty = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("rents"), rents: z.number(), proportional: z.boolean() }),
-  z.object({ kind: z.literal("fixed"), amountCents: z.number(), proportional: z.boolean() }),
+  z.object({ kind: z.literal("rents"), rents: z.number(), ...penaltyTerms }),
+  z.object({ kind: z.literal("fixed"), amountCents: z.number(), ...penaltyTerms }),
 ]);
 
 /** Formato das regras guardadas em JSON. Os limites de cada valor são checados no domínio. */

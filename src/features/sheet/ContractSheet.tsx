@@ -38,6 +38,12 @@ export const ContractSheet = memo(function ContractSheet({
   litRules,
   note,
 }: Props) {
+  // Uma regra pode ocupar vários parágrafos: a nota fica só no último.
+  const noted =
+    note &&
+    paragraphs.findLast((paragraph) =>
+      highlightSegments(paragraph, ranges).some(({ keys }) => keys.includes(note.rule)),
+    );
   return (
     <section className={styles.sheet} aria-label="Contrato">
       <h2 className={styles.title}>{title}</h2>
@@ -47,7 +53,6 @@ export const ContractSheet = memo(function ContractSheet({
           lit: segment.keys.some((key) => litRules.includes(key)),
         }));
         const isLit = segments.some(({ lit }) => lit);
-        const hasNote = note !== null && segments.some(({ keys }) => keys.includes(note.rule));
         return (
           <div key={paragraph.start}>
             <p id={clauseId(paragraph)} className={styles.clause} data-lit={isLit || undefined} tabIndex={-1}>
@@ -62,7 +67,7 @@ export const ContractSheet = memo(function ContractSheet({
                 </span>
               ))}
             </p>
-            {hasNote && <p className={styles.note}>{note.text}</p>}
+            {note && paragraph === noted && <p className={styles.note}>{note.text}</p>}
           </div>
         );
       })}
