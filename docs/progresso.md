@@ -150,7 +150,7 @@ Branch: `docs/publicacao`
 
 ## Depende da Dryelle
 
-- [ ] Repositório vazio no GitHub
+- [x] Repositório no GitHub: https://github.com/dryelleebelin/entrelinhas, público
 - [ ] Banco na Neon
 - [ ] Projeto na Vercel
 - [x] Chave da Claude API: não é mais necessária, porque a leitura é por código
@@ -217,3 +217,4 @@ Branch: `docs/publicacao`
 - 30/12/2026: primeiro teste da Dryelle, com um contrato em PDF. A pergunta sobre sair não dava valor, porque a multa de 3 aluguéis acaba depois de 12 meses, com aviso, e o site não calculava isenção: o leitor deixava a multa sem valor de propósito. Agora ele lê e calcula, e os sete valores que ela mandou conferem. O teste que exigia deixar esse caso sem valor deu lugar aos da isenção. O teste também mostrou um erro sem aviso: a isenção escrita em anos, como "após um ano", era ignorada. Corrigido. Portão sem erro e 243 testes de navegador nos cinco perfis. Os 2 a menos são de um teste só de computador, pulado nos dois perfis de celular. Os testes acharam uma parada extra do Tab no Firefox, corrigida. A versão nova do leitor continua sem medida em contratos inéditos.
 - 30/12/2026: a pedido da Dryelle, o texto do PDF perde o cabeçalho e o rodapé repetidos, e cada linha de tabela fica na sua. A conta usa a posição de cada trecho na página. Separar a tabela mostrou um erro de dinheiro no leitor: o total do mês, R$ 3.000,00, passava na frente do aluguel, R$ 2.400,00. Corrigido, com teste. Conferido também em PDFs gerados pelo Chromium com os 48 contratos da avaliação: o texto, com cabeçalho nas páginas, sai igual ao que saía sem cabeçalho. Portão sem erro e 248 testes de navegador nos cinco perfis.
 - 30/12/2026: a pedido da Dryelle, a tela de envio diz quais contratos servem, quais não servem e quais arquivos aceita. Um contrato que não fala em aluguel e em locador ou locatário já era recusado. O aluguel comercial e o por temporada, que passavam sem aviso, agora recebem um na conferência e na simulação, sem impedir de seguir. O tipo é reconhecido por frases comuns; nenhum dos 48 contratos de avaliação deu alarme falso. Portão sem erro e 268 testes de navegador nos cinco perfis. A primeira rodada falhou por falta de memória na máquina e foi repetida com menos janelas.
+- 30/12/2026: projeto enviado ao GitHub com o ok da Dryelle. A primeira rodada do GitHub Actions falhou em um teste de teclado do WebKit, que supunha no Linux o comportamento do Windows; o teste passou a exigir também o link. O Actions só verifica cada envio, e a hospedagem será na Vercel.
