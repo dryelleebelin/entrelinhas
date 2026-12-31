@@ -139,9 +139,9 @@ Branch: `feat/refinamento`
 
 Branch: `docs/publicacao`
 
-- [ ] Fluxo principal testado no endereço público
+- [x] Fluxo principal testado no endereço público
 - [ ] Relatório final com prova de cada critério
-- [ ] `docs: escreve README com decisões e limites`
+- [x] `docs: escreve README com decisões e limites`
 - [ ] `chore: prepara versão 1.0.0`
 - [ ] Marca `v1.0.0`
 - [ ] Portão: tipos, lint, testes e build sem erro
@@ -151,8 +151,8 @@ Branch: `docs/publicacao`
 ## Depende da Dryelle
 
 - [x] Repositório no GitHub: https://github.com/dryelleebelin/entrelinhas, público
-- [ ] Banco na Neon
-- [ ] Projeto na Vercel
+- [x] Banco na Neon: projeto `entrelinhas`, plano gratuito, em São Paulo
+- [x] Projeto na Vercel: https://entrelinhas-umber.vercel.app, plano gratuito
 - [x] Chave da Claude API: não é mais necessária, porque a leitura é por código
 - [x] Avaliação paga: cancelada, porque o projeto não tem custo
 - [ ] Teste no celular
@@ -161,7 +161,7 @@ Branch: `docs/publicacao`
 
 ### Funcionalidade
 - [x] As três perguntas funcionam com os três exemplos, sem chamar a IA. _Prova: `simulation.spec.ts`, nos cinco perfis._
-- [ ] Colar texto e enviar PDF funcionam até a simulação, no endereço público.
+- [x] Colar texto e enviar PDF funcionam até a simulação, no endereço público. _Prova: `entry.spec.ts` e `reading.spec.ts` rodados contra o endereço público._
 - [x] Toda conta mostra as cláusulas, a fórmula e se a regra foi conferida. _Prova: `simulation.spec.ts` e `review.spec.ts`._
 - [x] Nenhum trecho inexistente no contrato é aceito como prova. _Prova: testes de `src/domain`._
 - [x] Limite de uso, IA fora do ar, Banco Central fora do ar e PDF sem texto têm resposta útil. _Prova: testes de unidade e de navegador. A IA está desligada; o limite vale para o link privado, com 100 por dia._
@@ -169,8 +169,8 @@ Branch: `docs/publicacao`
 - [x] O contrato da pessoa não aparece em log, métrica nem banco sem ela pedir. _Prova: `private-link.spec.ts` confere que nada sai do navegador antes do pedido._
 
 ### Desempenho
-- [ ] Lighthouse no celular, no endereço público: desempenho 95+, acessibilidade 100, boas práticas 95+ e SEO 100. _No computador local: 100 nas quatro. Falta o endereço público._
-- [ ] Conteúdo principal em até 2 s, sem salto de layout, e régua sem engasgo. _No computador local: LCP de 0,9 s, CLS 0 e régua com 10 ms por passo. Falta o endereço público._
+- [x] Lighthouse no celular, no endereço público: desempenho 95+, acessibilidade 100, boas práticas 95+ e SEO 100. _Prova: PageSpeed Insights em 31/12/2026, página inicial, celular: 100 nas quatro._
+- [x] Conteúdo principal em até 2 s, sem salto de layout, e régua sem engasgo. _Prova: no endereço público, LCP de 1,0 s e CLS 0. A régua foi medida só no computador local, com 10 ms por passo._
 
 ### Qualidade visual
 - [x] Lado a lado com a referência, em 1280 e 390 px, a composição, as cores, as fontes e o ritmo são os mesmos, ou melhores por um motivo que você explicou. _Prova: capturas em `referencia/` comparadas em 1280 e 390 px na etapa 10._
@@ -190,11 +190,11 @@ Branch: `docs/publicacao`
 - [x] TypeScript em modo estrito, sem `any` sem justificativa, sem dependência ou código morto e sem aviso no console. _Prova: `npm run typecheck`, `npm run lint` e busca de código morto com o knip. O código da IA foi mantido de propósito, desligado._
 - [x] Regras de negócio com pelo menos 90% de linhas cobertas, e os valores da seção 4 conferidos em teste. _Prova: `npm run test:coverage`._
 - [x] Playwright passa em Chromium, Firefox e WebKit, em tamanho de computador e de celular. _Prova: `npm run test:e2e`, 268 testes._
-- [ ] GitHub Actions roda tipos, lint, testes e build a cada envio, e está verde.
+- [x] GitHub Actions roda tipos, lint, testes e build a cada envio, e está verde. _Prova: rodada do commit bdf106a._
 
 ### Entrega
-- [ ] No ar na Vercel, com o fluxo principal testado no endereço público.
-- [ ] README com captura, link, o problema, as decisões técnicas e o que foi descartado, um diagrama simples, como rodar, como testar, limites conhecidos e projetos parecidos. Não diga que a ideia é inédita. _Falta só o link público._
+- [x] No ar na Vercel, com o fluxo principal testado no endereço público.
+- [x] README com captura, link, o problema, as decisões técnicas e o que foi descartado, um diagrama simples, como rodar, como testar, limites conhecidos e projetos parecidos. Não diga que a ideia é inédita.
 - [x] Nenhum segredo no histórico do Git. _Prova: busca em todo o histórico em 30/12/2026._
 
 ## Registro
@@ -218,3 +218,4 @@ Branch: `docs/publicacao`
 - 30/12/2026: a pedido da Dryelle, o texto do PDF perde o cabeçalho e o rodapé repetidos, e cada linha de tabela fica na sua. A conta usa a posição de cada trecho na página. Separar a tabela mostrou um erro de dinheiro no leitor: o total do mês, R$ 3.000,00, passava na frente do aluguel, R$ 2.400,00. Corrigido, com teste. Conferido também em PDFs gerados pelo Chromium com os 48 contratos da avaliação: o texto, com cabeçalho nas páginas, sai igual ao que saía sem cabeçalho. Portão sem erro e 248 testes de navegador nos cinco perfis.
 - 30/12/2026: a pedido da Dryelle, a tela de envio diz quais contratos servem, quais não servem e quais arquivos aceita. Um contrato que não fala em aluguel e em locador ou locatário já era recusado. O aluguel comercial e o por temporada, que passavam sem aviso, agora recebem um na conferência e na simulação, sem impedir de seguir. O tipo é reconhecido por frases comuns; nenhum dos 48 contratos de avaliação deu alarme falso. Portão sem erro e 268 testes de navegador nos cinco perfis. A primeira rodada falhou por falta de memória na máquina e foi repetida com menos janelas.
 - 30/12/2026: projeto enviado ao GitHub com o ok da Dryelle. A primeira rodada do GitHub Actions falhou em um teste de teclado do WebKit, que supunha no Linux o comportamento do Windows; o teste passou a exigir também o link. O Actions só verifica cada envio, e a hospedagem será na Vercel.
+- 31/12/2026: site no ar em https://entrelinhas-umber.vercel.app, com o banco na Neon. Contra o endereço público passaram 55 de 56 testes em Chromium e WebKit; o que falhou solta o PDF antes de o JavaScript carregar, e com a página carregada funcionou 6 de 6. O link privado foi criado, aberto e apagado. O Lighthouse neste computador variou de 65 a 100 conforme a carga da máquina, por isso a prova é a do PageSpeed Insights. Faltam o teste no celular, o relatório final e a versão 1.0.0.

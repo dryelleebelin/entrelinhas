@@ -2,6 +2,8 @@
 
 Simulador de contrato de aluguel. Você cola o contrato e pergunta "e se eu sair antes?". O site responde com o valor e acende, no próprio texto, as cláusulas que geraram a conta.
 
+**No ar:** https://entrelinhas-umber.vercel.app
+
 ![Simulação do contrato de exemplo: à esquerda, a folha com quatro cláusulas marcadas em amarelo; à direita, a resposta com o valor](docs/captura.png)
 
 ## O problema
@@ -106,7 +108,7 @@ Os testes de navegador rodam em Chromium, Firefox e WebKit, em tamanho de comput
 
 ## Tecnologias
 
-Next.js 16, React 19, TypeScript, PostgreSQL com Drizzle, Zod, unpdf, Vitest, Playwright e axe.
+Next.js 16, React 19, TypeScript, PostgreSQL com Drizzle, Zod, unpdf, Vitest, Playwright e axe. O GitHub Actions roda as verificações a cada envio, e a Vercel publica a `main`.
 
 ## Projetos parecidos
 
