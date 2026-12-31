@@ -13,6 +13,11 @@ O projeto não pode ter nenhum custo. Por isso a leitura por IA saiu do site, e 
 - A avaliação da seção 4 mede o leitor, é gratuita e tem a mesma meta.
 - O código da leitura por IA fica no repositório, desligado. Ele só foi testado com respostas simuladas, e o README precisa dizer isso.
 
+## Acréscimo pedido em 30/12/2026: isenção e detalhe da multa
+
+- **Isenção:** se o contrato diz que a multa acaba depois de certo tempo, com ou sem aviso, a conta mostra os dois casos. Com qualquer outra condição, a multa fica sem valor e a pessoa decide.
+- **Multa ao longo do contrato:** a pergunta sobre sair ganha uma tabela com a multa em alguns meses, o que ainda se paga à parte e o que o contrato diz da caução.
+
 ## 2. Objetivo e conceito
 
 **O problema:** quem aluga um imóvel assina sem saber quanto custa sair antes, atrasar ou sofrer um reajuste. A conta está no contrato, mas escondida no texto.

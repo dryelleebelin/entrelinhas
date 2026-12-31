@@ -36,7 +36,11 @@ const inWords: { [Key in RuleKey]: (value: RuleValues[Key]) => string } = {
       penalty.kind === "rents"
         ? countOf(penalty.rents, "aluguel", "aluguéis")
         : formatCents(penalty.amountCents);
-    return `${amount}, ${penalty.proportional ? "com" : "sem"} desconto pelo tempo`;
+    const terms = `${amount}, ${penalty.proportional ? "com" : "sem"} desconto pelo tempo`;
+    if (!penalty.waiver) return terms;
+    const { afterMonths, noticeDays } = penalty.waiver;
+    const notice = noticeDays === null ? "" : ` com aviso de ${countOf(noticeDays, "dia", "dias")}`;
+    return `${terms}, sem multa após ${countOf(afterMonths, "mês", "meses")}${notice}`;
   },
   noticeDays: (days) => `${countOf(days, "dia", "dias")} antes`,
 };

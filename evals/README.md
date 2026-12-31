@@ -18,6 +18,7 @@ Cada rodada mediu contratos inéditos. Depois da medida, eles foram abertos, as 
 
 - Antes de medir a 5ª rodada, ficou decidido que ela seria a última, qualquer que fosse o número. Repetir até passar não seria medir.
 - Os erros da 5ª rodada também foram corrigidos. Hoje o leitor acerta os 48 contratos, mas isso não mede nada: ele foi ajustado com eles. **A versão atual não foi medida em contratos inéditos.**
+- Em 30/12/2026 o site passou a calcular a multa que acaba depois de certo tempo. O gabarito de um contrato do conjunto `principal`, `cobertura-regras-nao-calculaveis`, pedia para deixar essa multa sem valor e agora traz o valor. Os números da tabela são de antes disso e não mudaram.
 - A 3ª rodada apareceu primeiro como 86,3%. O comparador contava como erro a regra ausente que o leitor, com razão, não achou. A nota da tabela já é a corrigida.
 - São poucos contratos por rodada, então alguns pontos de diferença entre elas podem ser acaso.
 

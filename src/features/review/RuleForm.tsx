@@ -46,6 +46,16 @@ const FIELDS: Record<RuleKey, FieldProps[]> = {
     },
     { name: "rents", label: "Quantos aluguéis" },
     { name: "amount", label: "Valor da multa, em reais" },
+    {
+      name: "waivedAfter",
+      label: "Meses até a multa acabar",
+      hint: "Deixe vazio se a multa vale até o fim do contrato.",
+    },
+    {
+      name: "waiverNotice",
+      label: "Dias de aviso para não pagar a multa",
+      hint: "Deixe vazio se basta cumprir os meses.",
+    },
   ],
   noticeDays: [{ name: "days", label: "Dias de antecedência" }],
 };
@@ -81,7 +91,9 @@ export function RuleForm<Key extends RuleKey>({ rule, value, onSave, onCancel }:
 
   const isHidden = (name: string) =>
     rule === "earlyExit" &&
-    ((name === "rents" && fields.kind !== "rents") || (name === "amount" && fields.kind !== "fixed"));
+    ((name === "rents" && fields.kind !== "rents") ||
+      (name === "amount" && fields.kind !== "fixed") ||
+      (name === "waiverNotice" && !fields.waivedAfter?.trim()));
 
   const renderField = (
     { name, label, hint, type = "text", options }: FieldProps,

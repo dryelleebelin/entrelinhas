@@ -30,8 +30,16 @@ const isValid: { [Key in RuleKey]: (value: RuleValues[Key]) => boolean } = {
     isWholeAbove(everyMonths, 1) && (capPercent === null || isAmount(capPercent)),
   late: ({ finePercent, monthlyInterestPercent }) =>
     isAmount(finePercent) && isAmount(monthlyInterestPercent),
-  earlyExit: (penalty) =>
-    penalty.kind === "rents" ? isAmount(penalty.rents) : isWholeAbove(penalty.amountCents, 0),
+  earlyExit: (penalty) => {
+    const { waiver } = penalty;
+    const isWaiverValid =
+      waiver === undefined ||
+      (isWholeAbove(waiver.afterMonths, 1) &&
+        (waiver.noticeDays === null || isWholeAbove(waiver.noticeDays, 0)));
+    const isPenaltyValid =
+      penalty.kind === "rents" ? isAmount(penalty.rents) : isWholeAbove(penalty.amountCents, 0);
+    return isPenaltyValid && isWaiverValid;
+  },
   noticeDays: (days) => isWholeAbove(days, 0),
 };
 

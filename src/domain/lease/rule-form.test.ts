@@ -47,6 +47,8 @@ describe("não aceita valor que estragaria a conta, e diz em qual campo", () => 
     ["late", { fine: "150", interest: "1" }, "fine"],
     ["earlyExit", { kind: "rents", rents: "0" }, "rents"],
     ["earlyExit", { kind: "fixed", amount: "" }, "amount"],
+    ["earlyExit", { kind: "rents", rents: "3", waivedAfter: "0" }, "waivedAfter"],
+    ["earlyExit", { kind: "rents", rents: "3", waivedAfter: "12", waiverNotice: "trinta" }, "waiverNotice"],
     ["noticeDays", { days: "trinta" }, "days"],
   ])("%s %o", (key, fields, field) => {
     const result = parseRule(key, fields);
@@ -76,5 +78,23 @@ test("multa em valor fixo e teto voltam iguais do formulário", () => {
   expect(parseRule("adjustment", toFields("adjustment", adjustment))).toEqual({
     ok: true,
     value: adjustment,
+  });
+});
+
+test.each([30, null])("isenção da multa volta igual do formulário, com aviso de %s dias", (noticeDays) => {
+  const penalty = {
+    kind: "rents",
+    rents: 3,
+    proportional: true,
+    waiver: { afterMonths: 12, noticeDays },
+  } as const;
+  expect(parseRule("earlyExit", toFields("earlyExit", penalty))).toEqual({ ok: true, value: penalty });
+});
+
+test("sem o tempo da isenção, o aviso dela não conta", () => {
+  const fields = { kind: "rents", rents: "3", waivedAfter: "", waiverNotice: "30" };
+  expect(parseRule("earlyExit", fields)).toEqual({
+    ok: true,
+    value: { kind: "rents", rents: 3, proportional: false },
   });
 });

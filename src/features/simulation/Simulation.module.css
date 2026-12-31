@@ -202,6 +202,14 @@
 }
 
 @media (min-width: 801px) {
+  /* Mais alto que a janela, o painel rola por dentro: a resposta continua ao lado da cláusula. */
+  .panel {
+    max-height: 100dvh;
+    overflow-y: auto;
+    scrollbar-color: #ffffff8c transparent;
+    scrollbar-width: thin;
+  }
+
   .actions .shortcut:not([data-always]) {
     display: none;
   }

@@ -2,6 +2,7 @@ import type { Penalty } from "../lease/types";
 import { MONEY, NUMBER, PERCENT } from "../text/numbers";
 import { type Candidate, find, lastOf, quantity, toCents, topNumber, withContinuation } from "./candidates";
 import type { Sentence } from "./sentences";
+import { ADDS_DEMAND, AFTER_PERIOD, EXEMPTION, readWaiver } from "./read-waiver";
 import { BREACH, EARLY, EXIT, isAbout, isExit, LANDLORD, LATE, TENANT } from "./vocabulary";
 
 const RENTS = `(${NUMBER})\\s+(?:(?:mes|meses|vezes)\\s+(?:de\\s+|do\\s+|o\\s+)?)?(?:valor\\s+(?:mensal\\s+)?do\\s+)?(?:ultimo\\s+)?(?:alugue(?:l|is)|mensalidades?)\\b(\\s+e\\s+meio\\b)?`;
@@ -13,9 +14,6 @@ const PROPORTIONAL =
   /proporc|pro rata|(?:reduz\w*|diminu\w*|descont\w*|abat\w*)[^.;]{0,60}(?:tempo|prazo|periodo|\bmes|cumprid)|correspondente a\w* (?:tempo|prazo|periodo|meses)[^.;]{0,20}(?:rest|falt)|\b1\/\d+ por mes/;
 const NOT_PROPORTIONAL =
   /sem (?:qualquer )?(?:reducao|desconto|proporc)|nao (?:sera |ha |havera |se aplica )?[^.;]{0,20}proporcion|(?:nao|sem) (?:se |sera |havera )?(?:qualquer )?(?:reduz|diminu|abat|descont)|independente\w* d[oea]s? (?:tempo|prazo|periodo|mes)|qualquer que seja|nao import\w*|\bintegral|por inteiro/;
-const EXEMPTION =
-  /isent|(?:sem|livre de) (?:o pagamento d[ea] )?(?:qualquer )?multa|dispensad|nao (?:havera|sera devida|incidira|pagara)/;
-const AFTER_MONTHS = /(?:apos|depois|decorrid|cumprid|completad|a partir)[^.;]{0,40}\bmes/;
 
 const penaltyStart = (sentence: Sentence) => {
   const named = sentence.folded.search(PENALTY);
@@ -79,25 +77,33 @@ export function readEarlyExit(sentences: Sentence[], index: number): Candidate<P
     [...folded.matchAll(new RegExp(RENTS, "g"))].map((match) => quantity(match[1])),
   );
   const hasSteps = new Set(amounts).size > 1;
-  // A multa que some depois de alguns meses não cabe na conta do site.
   const clause = topNumber(first);
-  const hasExemption = sentences.some(
+  const exemptions = sentences.filter(
     (sentence) =>
       /multa/.test(sentence.folded) &&
       (EXIT.test(sentence.folded) || (clause !== null && topNumber(sentence) === clause)) &&
       EXEMPTION.test(sentence.folded) &&
-      AFTER_MONTHS.test(sentence.folded),
+      AFTER_PERIOD.test(sentence.folded),
   );
+  // Só vale a isenção escrita junto da multa, sem outra exigência na frase seguinte.
+  const [exemption] = exemptions;
+  const isClear =
+    exemption !== undefined &&
+    exemptions.length === 1 &&
+    window.includes(exemption) &&
+    !ADDS_DEMAND.test(sentences[sentences.indexOf(exemption) + 1]?.folded ?? "");
+  const waiver = isClear ? readWaiver(exemption) : null;
+  const isUnsafe = hasSteps || (exemption !== undefined && waiver === null);
   return [
     {
-      value: value === null || hasExemption || hasSteps ? null : { ...value, proportional },
+      value: value === null || isUnsafe ? null : { ...value, proportional, ...(waiver && { waiver }) },
       score:
         (priced ? 2 : 0) +
         Number(EXIT.test(first.folded)) +
         Number(isEarly) +
         Number(TENANT.test(first.folded) || /\bquem\b/.test(first.folded)),
       first,
-      last: lastOf(first, at, settled),
+      last: lastOf(first, at, settled, exemption && window.includes(exemption) ? exemption : undefined),
     },
   ];
 }

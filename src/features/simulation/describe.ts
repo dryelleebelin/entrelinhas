@@ -1,13 +1,13 @@
 import type { IndexRate } from "@/domain/indexes/accumulated";
 import { simulateAdjustment } from "@/domain/lease/adjustment";
 import { exitDate } from "@/domain/lease/dates";
-import { simulateExit } from "@/domain/lease/exit";
+import { simulateExit, type ExitResult } from "@/domain/lease/exit";
 import { simulateLate } from "@/domain/lease/late";
 import { formatCents } from "@/domain/lease/money";
 import { isUsable, type Blocked } from "@/domain/lease/simulation";
 import { countOf, formatDay, formatMonth, formatPercent, listClauses } from "@/domain/lease/text";
 import type { RuleStatuses } from "@/domain/lease/proof";
-import type { LeaseRules, PriceIndex, RuleKey } from "@/domain/lease/types";
+import type { LeaseRules, PriceIndex, RuleKey, Waiver } from "@/domain/lease/types";
 
 export type Amount = { label: string; value: string };
 
@@ -104,6 +104,39 @@ function fullPenaltyWording(rules: LeaseRules): string | null {
   return wording?.[0].trim() ?? null;
 }
 
+/** "aviso de 30 dias" */
+const noticeOf = (days: number) => `aviso de ${countOf(days, "dia", "dias")}`;
+
+function describeWaiver({ afterMonths, noticeDays }: Waiver, rules: LeaseRules): string {
+  const promise = `Depois de ${countOf(afterMonths, "mês", "meses")}, a multa é zero`;
+  if (noticeDays === null) return `${promise}.`;
+  const inWriting = /por escrito/i.test(rules.earlyExit.excerpt ?? "") ? " por escrito" : "";
+  return `${promise}, desde que você avise${inWriting} com ${countOf(noticeDays, "dia", "dias")} de antecedência.`;
+}
+
+/** O tempo da isenção já passou: a multa é zero, ou só depende do aviso. */
+function describeWaived(result: ExitResult, waiver: Waiver, rules: LeaseRules, when: string) {
+  const { noticeDays } = waiver;
+  const charged = formatCents(result.contractCents);
+  const hasNotice = noticeDays !== null;
+  const proportional = `${hasNotice ? "Sem o aviso" : "Sem a isenção"}, a conta proporcional dá ${formatCents(result.proportionalCents)}.`;
+  const amounts: [Amount, Amount] = [
+    { label: hasNotice ? "Sem o aviso" : "Sem a isenção", value: charged },
+    {
+      label: hasNotice ? `Com ${noticeOf(noticeDays)}` : "O que o contrato cobra",
+      value: formatCents(0),
+    },
+  ];
+  return {
+    headline: `Sair ${when}${hasNotice ? ", com aviso," : ""} não tem multa.`,
+    amounts,
+    suggestion: [describeWaiver(waiver, rules), ...(result.alreadyProportional ? [] : [proportional])].join(
+      " ",
+    ),
+    formulaNote: hasNotice ? "se você não avisar" : "sem a isenção",
+  };
+}
+
 export function describeExit(rules: LeaseRules, months: number): QuestionView {
   const result = simulateExit(rules, months);
   if (!result.ok) {
@@ -119,18 +152,21 @@ export function describeExit(rules: LeaseRules, months: number): QuestionView {
     ? `peça para trocar “${wording}” por “proporcional ao tempo restante”`
     : "peça que a multa seja “proporcional ao tempo restante”";
   const difference = formatCents(result.contractCents - result.proportionalCents);
+  const { waiver } = result;
+  const advice = result.alreadyProportional
+    ? "O contrato já calcula de forma proporcional."
+    : `Antes de assinar, ${request}. Neste cenário, são ${difference} de diferença.`;
+  const when = whenLeaving(rules, months);
 
   return {
     ok: true,
-    headline: `Sair ${whenLeaving(rules, months)} custa ${formatCents(result.proportionalCents)}.`,
+    headline: `Sair ${when} custa ${formatCents(result.proportionalCents)}.`,
     position: countOf(months, "mês cumprido", "meses cumpridos"),
     amounts: [
       { label: "O que o contrato cobra", value: formatCents(result.contractCents) },
       { label: "O que a lei permite", value: formatCents(result.proportionalCents) },
     ],
-    suggestion: result.alreadyProportional
-      ? "O contrato já calcula de forma proporcional."
-      : `Antes de assinar, ${request}. Neste cenário, são ${difference} de diferença.`,
+    suggestion: waiver ? `${advice} ${describeWaiver(waiver, rules)}` : advice,
     source: `Regra lida ${listClauses(result.clauses)}:`,
     formula: result.formula,
     formulaNote: result.alreadyProportional
@@ -139,6 +175,7 @@ export function describeExit(rules: LeaseRules, months: number): QuestionView {
     sourceNote: null,
     usedRules: result.usedRules,
     litRules: [...result.usedRules, "noticeDays"],
+    ...(waiver && result.isWaived && describeWaived(result, waiver, rules, when)),
   };
 }
 
